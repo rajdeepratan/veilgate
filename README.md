@@ -178,8 +178,7 @@ So `npm install veilgate` pulls **just the core engine** — an integration tran
 core (and policy) for you; peer deps (`ai`, `@langchain/core`) you install yourself so your
 framework version wins.
 
-> The packages are not published to npm yet (the repo was just connected to GitHub). Until then,
-> use the workspace locally — see [Development](#development).
+> All six packages are published on npm at **v0.1.0**.
 
 ```ts
 import { redact, rehydrate } from "veilgate";
@@ -510,7 +509,7 @@ This repo is set up for the **SlashForge** spec-driven workflow (the `.claude/` 
 - **Presets are tunable defaults, not certified compliance.**
 - **Jev performance figures** (latency, throughput) are **TypeSafe's published numbers for the model**,
   not benchmarks of this library.
-- **No published npm packages yet** — the repo was just connected to GitHub.
+- **Published on npm** — all six packages at **v0.1.0**.
 
 ## Roadmap
 
@@ -524,7 +523,6 @@ Not yet built (from the original monorepo plan):
 - **Python port** — `veilgate` on PyPI
 - **Live-mode adapter** — verify/rewrite the `@typesafe-ai/sdk` wrapper against the
   real SDK types and add a contract test (mock mode is complete today)
-- **Publish** the packages to npm
 
 ## License
 
