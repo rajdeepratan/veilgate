@@ -1,0 +1,41 @@
+{
+  "name": "veilgate-ai-sdk",
+  "version": "0.1.0",
+  "description": "Vercel AI SDK middleware that redacts PII/secrets from prompts with veilgate.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "build": "tsup",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "veilgate": "workspace:*"
+  },
+  "peerDependencies": {
+    "ai": "^7"
+  },
+  "devDependencies": {
+    "@ai-sdk/provider": "^4",
+    "veilgate-policy": "workspace:*",
+    "@types/node": "^22.10.0",
+    "ai": "^7",
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
