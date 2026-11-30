@@ -28,14 +28,16 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # Build first: packages import each other's built types (dist/*.d.ts),
+      # so tsc --noEmit and vitest can only resolve `veilgate` after a build.
+      - name: Build (tsup)
+        run: pnpm -r build
+
       - name: Lint (tsc --noEmit)
         run: pnpm -r lint
 
       - name: Test (vitest)
         run: pnpm -r test
-
-      - name: Build (tsup)
-        run: pnpm -r build
 
   docs:
     name: docs site · build
