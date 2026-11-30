@@ -36,5 +36,12 @@
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rajdeepratan/veilgate.git",
+    "directory": "apps/cli"
+  },
+  "homepage": "https://rajdeepratan.com/veilgate",
+  "bugs": "https://github.com/rajdeepratan/veilgate/issues"
 }
