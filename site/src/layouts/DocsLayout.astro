@@ -1,0 +1,172 @@
+---
+/*
+ * The documentation page (Spine + MiniMap + DocFooter around the prose).
+ * The spine is the firewall's data flow: a wire that charges to the current
+ * page, square nodes, group junctions and package stubs — all driven by
+ * src/nav.ts. The right rail is the page's own H2s on a matching small rail.
+ */
+import Base from './Base.astro';
+import { buildSpine, stampOf, neighbours, FLAT } from '../nav';
+import { lastModified } from '../lastModified';
+import { version } from '../pkg';
+
+interface Props {
+  title: string;
+  description?: string;
+  slug: string;
+  headings: { depth: number; slug: string; text: string }[];
+  /** Repo-relative path of the source markdown, for the edit link and date. */
+  filePath?: string;
+}
+
+const { title, description, slug, headings, filePath } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const repo = 'https://github.com/rajdeepratan/veilgate';
+const npm = 'https://www.npmjs.com/package/veilgate';
+
+const spine = buildSpine(slug, base);
+const stamp = stampOf(slug);
+const { prev, next, prevNo, nextNo } = neighbours(slug, base);
+
+const updated = lastModified(filePath);
+const editUrl = filePath ? `https://github.com/rajdeepratan/veilgate/edit/main/${filePath}` : undefined;
+
+// Only h2 goes in the mini-map.
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base {title} {description} section={stamp.group} {updated}>
+  <div class="shell">
+    <aside class="shell-spine">
+      <div class="spine-wrap" data-spine>
+        <button type="button" class="spine-toggle" data-spine-toggle aria-expanded="false" aria-controls="spine-nav">
+          <span class="mono" style="font-size:12px;color:var(--brand-text)">{spine.curId} / {FLAT.length}</span>
+          <span style="font-weight:700">{spine.curLabel}</span>
+          <span class="label spine-toggle-cta" style="margin-left:auto">Menu</span>
+        </button>
+        <nav id="spine-nav" class="spine" aria-label="Documentation flow">
+          <div class="sp-port on">
+            <span class="sp-rail"><span class="sp-charge" style="height:100%"></span></span>
+            <span class="sp-port-cap"></span>Payload in
+          </div>
+          {
+            spine.groups.map((g) => (
+              <>
+                <div class:list={['sp-junction', { on: g.on }]} style={`--i:${g.i}`}>
+                  <span class="sp-rail"><span class="sp-charge" /></span>
+                  <span class="sp-tick" />
+                  <b>{g.code}</b> {g.label}
+                </div>
+                <ol class="sp-list">
+                  {g.items.map((it) => (
+                    <li class:list={['sp-item', it.state, { tap: it.tap }]} style={`--i:${it.i}`}>
+                      <span class="sp-rail"><span class="sp-charge" /></span>
+                      <a class="sp-link" href={it.href} aria-current={it.current ? 'page' : undefined}>
+                        <span class="sp-stub" />
+                        <span class="sp-node" />
+                        <span class="sp-id">{it.id}</span>
+                        <span class:list={['sp-label', { 'sp-pkg': it.pkg }]}>{it.label}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ))
+          }
+          <div class="sp-port out">
+            <span class="sp-rail"><span class="sp-charge"></span></span>
+            <span class="sp-port-cap"></span>Outcome
+            <span class="sp-outs" aria-hidden="true">
+              <i style="background:var(--allow)"></i>
+              <i style="background:var(--redact)"></i>
+              <i style="background:var(--reroute)"></i>
+              <i style="background:var(--block)"></i>
+            </span>
+          </div>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="sheet">
+      <main class="shell-main" id="main-content">
+        <article class="prose" style={`--docno: '${stamp.no}'`}>
+          <div class="stamp">
+            <span>Flow <b>{stamp.no}</b> / {FLAT.length}</span>
+            <span>{stamp.group}</span>
+            <span>{stamp.note}</span>
+            {stamp.tests !== undefined && <span>{stamp.tests} tests</span>}
+          </div>
+          <h1>{title}</h1>
+          {description && <p class="lede">{description}</p>}
+          <slot />
+        </article>
+
+        <nav class="pager" aria-label="Previous and next in the flow">
+          {
+            prev && (
+              <a class="pg" href={prev.href}>
+                <span class="dir">← upstream · {prevNo}</span>
+                <span class="t">{prev.label}</span>
+              </a>
+            )
+          }
+          {
+            next && (
+              <a class="pg next" href={next.href}>
+                <span class="dir">downstream · {nextNo} →</span>
+                <span class="t">{next.label}</span>
+              </a>
+            )
+          }
+        </nav>
+
+        <footer class="foot">
+          <span style="color:var(--text);font-weight:600">Veilgate</span>
+          <span>MIT</span>
+          <span>v{version}</span>
+          <a href={repo} target="_blank" rel="noopener">GitHub</a>
+          <a href={npm} target="_blank" rel="noopener">npm</a>
+          <span class="fbar" aria-hidden="true">
+            <i style="width:46px"></i>
+            <i style="width:20px;background:var(--brand)"></i>
+            <i style="width:9px"></i>
+          </span>
+        </footer>
+      </main>
+
+      <aside class="shell-map">
+        <nav aria-label="On this page">
+          <p class="mm-head">On this page</p>
+          {
+            toc.length > 0 && (
+              <ol class="mm-list">
+                {toc.map((h, i) => (
+                  <li class:list={['mm-item', { cur: i === 0 }]}>
+                    <span class="sp-rail"><span class="sp-charge" /></span>
+                    <span class="mm-dot" />
+                    <a class="mm-link" href={`#${h.slug}`}>
+                      <span class="mm-n">{stamp.no}.{i + 1}</span>
+                      <span>{h.text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )
+          }
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:26px;padding-top:12px;border-top:1px solid var(--hairline)">
+            <a href="#top" class="mono" style="font-size:12px;text-decoration:none">↑ top of page</a>
+            {
+              editUrl && (
+                <a href={editUrl} class="mono" style="font-size:12px;text-decoration:none;color:var(--muted)" target="_blank" rel="noopener">
+                  edit this page
+                </a>
+              )
+            }
+          </div>
+          <div class="mono" style="font-size:11px;color:var(--faint);margin-top:14px">Updated {updated}</div>
+        </nav>
+      </aside>
+    </div>
+  </div>
+</Base>
