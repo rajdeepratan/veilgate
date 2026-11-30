@@ -1,0 +1,46 @@
+name: Release
+
+# Publishes all public workspace packages to npm when a version tag is pushed.
+#   git tag v0.1.0 && git push origin v0.1.0
+# The published versions come from each package.json (the tag only triggers the run),
+# so bump versions and commit before tagging.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write # npm provenance
+
+jobs:
+  publish:
+    name: build · verify · publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Build first so cross-package types resolve, then gate on lint + tests.
+      - run: pnpm -r build
+      - run: pnpm -r lint
+      - run: pnpm -r test
+
+      # pnpm rewrites the internal `workspace:*` deps to real versions on publish.
+      # Unscoped names publish public by default; --no-git-checks because the tag
+      # checkout is detached HEAD.
+      - name: Publish to npm
+        run: pnpm -r publish --access public --no-git-checks
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"
