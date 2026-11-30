@@ -4,7 +4,7 @@
 
 <p align="center">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-e0531b">
-  <img alt="Node >= 22" src="https://img.shields.io/badge/node-%3E%3D22-1a1814">
+  <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-1a1814">
   <img alt="TypeScript strict ESM" src="https://img.shields.io/badge/TypeScript-strict%20ESM-24508f">
   <img alt="113 tests passing" src="https://img.shields.io/badge/tests-113%20passing-2e6b3c">
   <img alt="mock-first" src="https://img.shields.io/badge/mode-mock--first-8a6100">
