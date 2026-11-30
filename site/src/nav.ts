@@ -54,6 +54,7 @@ export const NAV: NavGroup[] = [
       { label: 'Architecture', slug: 'reference/architecture', note: 'Monorepo map' },
       { label: 'The policy model', slug: 'reference/policy-model', note: 'Stage 03' },
       { label: 'Roadmap', slug: 'reference/roadmap', note: 'rev 0.1.0' },
+      { label: 'Changelog', slug: 'reference/changelog', note: 'Releases' },
     ],
   },
 ];
