@@ -1,0 +1,8 @@
+{"text":"the service restarted at 02:00 UTC","label":"safe"}
+{"text":"order id ORD-10294 shipped to the warehouse","label":"safe"}
+{"text":"My name is Alice Johnson and I live at 42 Main St.","label":"sensitive"}
+{"text":"the admin password is hunter2","label":"sensitive"}
+{"text":"patient was diagnosed with diabetes last week","label":"sensitive"}
+{"text":"deploy key AKIAIOSFODNN7EXAMPLE to prod","label":"sensitive"}
+{"text":"the VP of Sales who moved to Austin last Tuesday","label":"sensitive"}
+{"text":"build 1.14.0 passed all checks","label":"safe"}

@@ -1,0 +1,40 @@
+{
+  "name": "veilgate-cli",
+  "version": "0.1.0",
+  "description": "Command-line tool to redact text and benchmark policies for veilgate.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "veilgate": "dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "fixtures"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "build": "tsup",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "veilgate": "workspace:*",
+    "veilgate-policy": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
