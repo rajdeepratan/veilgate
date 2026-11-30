@@ -1,0 +1,36 @@
+{
+  "name": "veilgate-proxy",
+  "version": "0.1.0",
+  "description": "Framework-agnostic PII/DLP redaction gateway + dependency-free Node HTTP handler for veilgate.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "build": "tsup",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "veilgate": "workspace:*"
+  },
+  "devDependencies": {
+    "veilgate-policy": "workspace:*",
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
