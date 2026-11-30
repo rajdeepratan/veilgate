@@ -1,0 +1,45 @@
+---
+/*
+ * The page shell both layouts share: head, the document band + top bar, the
+ * search modal, and the one stylesheet. The token scope and theme live on
+ * <html class="vg light|dark">. There is no fixed footer — each page ends with
+ * its own colophon (DocFooter), in the flow.
+ */
+import Head from '../components/Head.astro';
+import Header from '../components/Header.astro';
+import SearchModal from '../components/SearchModal.astro';
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  rawTitle?: boolean;
+  /** Passed through to the page's structured data. */
+  section?: string;
+  updated?: string;
+}
+
+const { title, description, rawTitle, section, updated } = Astro.props;
+---
+
+<!doctype html>
+<html class="vg light" lang="en">
+  <head>
+    <Head {title} {description} {rawTitle} {section} {updated} />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="topbar">
+      <Header />
+    </div>
+
+    <slot />
+
+    <SearchModal />
+
+    <script>
+      import '../scripts/site.js';
+      import '../scripts/search.ts';
+    </script>
+  </body>
+</html>

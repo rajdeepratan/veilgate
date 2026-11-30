@@ -7,3 +7,7 @@ dist/
 .DS_Store
 graphify-out/
 .claude/settings.local.json
+
+# Astro build cache / Vercel local
+.astro/
+.vercel/
