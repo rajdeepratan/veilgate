@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="Veilgate — PII and DLP redaction firewall for LLM pipelines">
+  <rect width="1200" height="260" rx="20" fill="#f2eee4"/>
+  <rect x="1" y="1" width="1198" height="258" rx="19" fill="none" stroke="#d3cdbf" stroke-width="2"/>
+  <!-- mark: veil shield + redaction bars -->
+  <g transform="translate(78,66) scale(4.0625)">
+    <path d="M16 3.2 L26.6 7 V15.3 C26.6 21.6 22.2 26.3 16 28.8 C9.8 26.3 5.4 21.6 5.4 15.3 V7 Z" fill="none" stroke="#1a1814" stroke-width="2.4" stroke-linejoin="miter"/>
+    <rect x="10" y="11.8" width="12" height="3.8" fill="#e0531b"/>
+    <rect x="10" y="17.6" width="7.5" height="3.8" fill="#1a1814"/>
+  </g>
+  <!-- wordmark -->
+  <text x="268" y="128" font-family="'Arial Black', Arial, Helvetica, sans-serif" font-size="90" font-weight="800" letter-spacing="-3" fill="#1a1814">Veilgate</text>
+  <!-- tagline -->
+  <text x="272" y="176" font-family="ui-monospace, 'SF Mono', Menlo, Consolas, monospace" font-size="23" fill="#5c574c">PII &amp; DLP redaction firewall for LLM pipelines</text>
+  <!-- policy inks -->
+  <g transform="translate(272,204)" font-family="ui-monospace, Menlo, monospace" font-size="14" font-weight="700" letter-spacing="1">
+    <rect x="0" y="-11" width="11" height="11" fill="#2e6b3c"/><text x="17" y="-1" fill="#2e6b3c">ALLOW</text>
+    <rect x="92" y="-11" width="11" height="11" fill="#8a6100"/><text x="109" y="-1" fill="#8a6100">REDACT</text>
+    <rect x="196" y="-11" width="11" height="11" fill="#24508f"/><text x="213" y="-1" fill="#24508f">REROUTE</text>
+    <rect x="312" y="-11" width="11" height="11" fill="#a3201a"/><text x="329" y="-1" fill="#a3201a">BLOCK</text>
+  </g>
+  <!-- colophon bar -->
+  <g transform="translate(1030,214)">
+    <rect x="0" y="0" width="60" height="9" fill="#1a1814"/>
+    <rect x="66" y="0" width="26" height="9" fill="#e0531b"/>
+    <rect x="98" y="0" width="12" height="9" fill="#1a1814"/>
+  </g>
+</svg>

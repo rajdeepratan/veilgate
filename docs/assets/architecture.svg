@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 616" width="920" height="616" role="img" aria-label="Veilgate architecture — the trust boundary">
+  <rect width="920" height="616" rx="16" fill="#f2eee4"/>
+  <rect x="1" y="1" width="918" height="614" rx="15" fill="none" stroke="#d3cdbf" stroke-width="2"/>
+
+  <!-- 1. Your application -->
+  <rect x="310" y="24" width="300" height="46" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/>
+  <text x="460" y="52" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#1a1814">Your application</text>
+
+  <!-- arrow -->
+  <line x1="460" y1="70" x2="460" y2="100" stroke="#1a1814" stroke-width="1.5"/>
+  <polygon points="455,100 465,100 460,108" fill="#1a1814"/>
+  <text x="474" y="90" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#5c574c">redact(payload, policy)</text>
+
+  <!-- 2. Integration layer -->
+  <rect x="70" y="112" width="780" height="86" rx="2" fill="#e9e4d7" stroke="#1a1814" stroke-width="1.5"/>
+  <rect x="70" y="111" width="166" height="20" fill="#5c574c"/>
+  <text x="78" y="125" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="#f2eee4">INTEGRATION LAYER</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="12.5" fill="#1a1814" text-anchor="middle">
+    <rect x="86"  y="144" width="172" height="36" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/><text x="172" y="166">veilgate-proxy</text>
+    <rect x="278" y="144" width="172" height="36" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/><text x="364" y="166">veilgate-ai-sdk</text>
+    <rect x="470" y="144" width="172" height="36" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/><text x="556" y="166">veilgate-langchain</text>
+    <rect x="662" y="144" width="172" height="36" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/><text x="748" y="166">veilgate-cli</text>
+  </g>
+
+  <!-- arrow -->
+  <line x1="460" y1="198" x2="460" y2="228" stroke="#1a1814" stroke-width="1.5"/>
+  <polygon points="455,228 465,228 460,236" fill="#1a1814"/>
+  <text x="474" y="218" font-family="ui-monospace, Menlo, monospace" font-size="12" fill="#5c574c">same call, every runtime</text>
+
+  <!-- 3. Core engine -->
+  <rect x="70" y="240" width="780" height="156" rx="2" fill="#f7ece6" stroke="#e0531b" stroke-width="2"/>
+  <rect x="70" y="239" width="208" height="20" fill="#e0531b"/>
+  <text x="78" y="253" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="#ffffff">CORE ENGINE · veilgate</text>
+  <g font-family="ui-monospace, Menlo, monospace" font-size="13" fill="#1a1814" text-anchor="middle">
+    <rect x="86"  y="272" width="160" height="42" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/><text x="166" y="298">chunk</text>
+    <rect x="282" y="272" width="160" height="42" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/><text x="362" y="298">regex</text>
+    <rect x="478" y="272" width="160" height="42" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/><text x="558" y="298">policy</text>
+    <rect x="674" y="272" width="160" height="42" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/><text x="754" y="298">vault</text>
+  </g>
+  <g stroke="#e0531b" stroke-width="2" fill="#e0531b">
+    <line x1="250" y1="293" x2="274" y2="293"/><polygon points="274,289 274,297 282,293"/>
+    <line x1="446" y1="293" x2="470" y2="293"/><polygon points="470,289 470,297 478,293"/>
+    <line x1="642" y1="293" x2="666" y2="293"/><polygon points="666,289 666,297 674,293"/>
+  </g>
+  <line x1="86" y1="334" x2="834" y2="334" stroke="#e0531b" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="86" y="356" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#5c574c">evaluate &#8596; <tspan font-weight="700" fill="#1a1814">TypeSafe Jev</tspan> · sees the post-regex spans · or the <tspan font-weight="700" fill="#1a1814">mock</tspan> (no network, no key)</text>
+
+  <!-- trust boundary -->
+  <line x1="40" y1="424" x2="880" y2="424" stroke="#5c574c" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <line x1="460" y1="396" x2="460" y2="450" stroke="#e0531b" stroke-width="2"/>
+  <polygon points="455,450 465,450 460,458" fill="#e0531b"/>
+  <rect x="412" y="414" width="96" height="20" fill="#1a1814"/>
+  <text x="460" y="428" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#f2eee4">[REDACTED]</text>
+  <rect x="86" y="416" width="130" height="16" fill="#f2eee4"/>
+  <text x="90" y="428" font-family="ui-monospace, Menlo, monospace" font-size="10" font-weight="700" letter-spacing="1" fill="#5c574c">TRUST BOUNDARY</text>
+  <rect x="612" y="416" width="200" height="16" fill="#f2eee4"/>
+  <text x="808" y="428" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#5c574c">only placeholders cross</text>
+
+  <!-- 4. destinations -->
+  <rect x="150" y="466" width="300" height="72" rx="2" fill="#f7f4ec" stroke="#1a1814" stroke-width="1.5"/>
+  <text x="300" y="498" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#1a1814">Cloud LLM</text>
+  <text x="300" y="520" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#5c574c">forward · OpenAI / Anthropic / Gemini</text>
+  <text x="300" y="534" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#b03c0c">redacted payload only</text>
+  <rect x="480" y="466" width="290" height="72" rx="2" fill="#e9e4d7" stroke="#1a1814" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="625" y="498" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#1a1814">Local model</text>
+  <text x="625" y="522" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#5c574c">reroute · receives the original (trusted)</text>
+
+  <!-- rehydrate -->
+  <rect x="150" y="558" width="620" height="38" rx="2" fill="none" stroke="#2e6b3c" stroke-width="1.5"/>
+  <text x="460" y="582" text-anchor="middle" font-family="Arial, sans-serif" font-size="13.5" fill="#1a1814"><tspan font-weight="700" fill="#2e6b3c">&#8593; rehydrate(reply)</tspan>  — the reply is restored on the way back; the cloud only saw placeholders.</text>
+</svg>
