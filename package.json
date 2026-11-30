@@ -5,6 +5,7 @@
   "version": "0.1.0",
   "description": "PII & DLP redaction firewall powered by regex fast-path + TypeSafe Jev calibrated evaluation.",
   "license": "MIT",
+  "packageManager": "pnpm@9.15.4",
   "scripts": {
     "test": "pnpm -r test",
     "build": "pnpm -r build",
