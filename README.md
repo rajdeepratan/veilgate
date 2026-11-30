@@ -159,7 +159,24 @@ npm install veilgate-policy
 npm install veilgate-proxy       # Express / Fastify / raw HTTP
 npm install veilgate-ai-sdk       # Vercel AI SDK
 npm install veilgate-langchain    # LangChain / LangGraph
+npm install veilgate-cli          # the `veilgate` CLI (or just `npx veilgate-cli`)
 ```
+
+Each package is independent — **install only what you need.** `npm` auto-installs a package's
+`dependencies` but **not** its `peerDependencies`:
+
+| You run | You get | Auto-pulled (deps) | You must also install (peer) |
+|---|---|---|---|
+| `npm install veilgate` | **core only** | `@typesafe-ai/sdk` | — |
+| `npm install veilgate-policy` | presets + loader | `veilgate` + `yaml` | — |
+| `npm install veilgate-proxy` | HTTP gateway | `veilgate` | — |
+| `npm install veilgate-ai-sdk` | Vercel AI SDK middleware | `veilgate` | `ai` (`^7`) |
+| `npm install veilgate-langchain` | LangChain Runnable | `veilgate` | `@langchain/core` (`^0.3`) |
+| `npm install veilgate-cli` | `redact` + `bench` CLI | `veilgate` + `veilgate-policy` | — |
+
+So `npm install veilgate` pulls **just the core engine** — an integration transitively pulls the
+core (and policy) for you; peer deps (`ai`, `@langchain/core`) you install yourself so your
+framework version wins.
 
 > The packages are not published to npm yet (the repo was just connected to GitHub). Until then,
 > use the workspace locally — see [Development](#development).
