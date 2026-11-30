@@ -1,22 +1,28 @@
 name: Release
 
-# Publishes all public workspace packages to npm when a version tag is pushed.
-#   git tag v0.1.0 && git push origin v0.1.0
-# The published versions come from each package.json (the tag only triggers the run),
-# so bump versions and commit before tagging.
+# Changesets-driven releases. On every push to main:
+#   • if there are pending changesets → opens/updates a "version packages" PR
+#     (bumps versions in lockstep, writes each CHANGELOG.md);
+#   • when that PR merges (no changesets left) → builds, gates on lint + tests,
+#     then publishes to npm (with provenance) and creates git tags + GitHub releases.
+# Contributors add a changeset with `pnpm changeset`. No manual tagging.
 
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
 
 permissions:
-  contents: read
+  contents: write # tags, GitHub releases, the version PR commit
+  pull-requests: write # open/update the version PR
   id-token: write # npm provenance
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  publish:
-    name: build · verify · publish
+  release:
+    name: version · publish
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,16 +37,18 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # Build first so cross-package types resolve, then gate on lint + tests.
+      # Gate any publish on a clean build + lint + tests.
       - run: pnpm -r build
       - run: pnpm -r lint
       - run: pnpm -r test
 
-      # pnpm rewrites the internal `workspace:*` deps to real versions on publish.
-      # Unscoped names publish public by default; --no-git-checks because the tag
-      # checkout is detached HEAD.
-      - name: Publish to npm
-        run: pnpm -r publish --access public --no-git-checks
+      - uses: changesets/action@v1
+        with:
+          version: pnpm version-packages
+          publish: pnpm release
+          commit: "chore: version packages"
+          title: "chore: version packages"
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"

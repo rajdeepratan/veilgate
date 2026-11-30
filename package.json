@@ -11,7 +11,10 @@
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "demo": "pnpm -r build && node examples/demo.mjs",
-    "serve": "pnpm -r build && node examples/serve.mjs"
+    "serve": "pnpm -r build && node examples/serve.mjs",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "pnpm -r build && changeset publish"
   },
   "engines": {
     "node": ">=22"
@@ -21,5 +24,9 @@
     "url": "git+https://github.com/rajdeepratan/veilgate.git"
   },
   "homepage": "https://rajdeepratan.com/veilgate",
-  "bugs": "https://github.com/rajdeepratan/veilgate/issues"
+  "bugs": "https://github.com/rajdeepratan/veilgate/issues",
+  "devDependencies": {
+    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/cli": "^3.1.0"
+  }
 }
