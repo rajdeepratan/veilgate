@@ -1,0 +1,18 @@
+{
+  "name": "veilgate-monorepo",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "PII & DLP redaction firewall powered by regex fast-path + TypeSafe Jev calibrated evaluation.",
+  "license": "MIT",
+  "scripts": {
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "demo": "pnpm -r build && node examples/demo.mjs",
+    "serve": "pnpm -r build && node examples/serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

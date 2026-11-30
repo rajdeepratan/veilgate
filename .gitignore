@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+.slashforge/
+*.log
+.DS_Store
+graphify-out/
+.claude/settings.local.json
