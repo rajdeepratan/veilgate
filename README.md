@@ -264,7 +264,7 @@ until stable, so round-trips are exact.
 ```ts
 {
   model: "jev-1.13.0",
-  baseUrl: "https://api.typesafe.ai/v1/systemone",
+  baseUrl: "https://api.typesafe.ai",
   maxTokensPerCall: 6000,
   inputPricePerMTok: 0.042,
 }
