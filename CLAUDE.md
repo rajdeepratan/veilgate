@@ -63,7 +63,7 @@ no API key. Audience: backend/platform/AI engineers integrating a redaction fire
 | Monorepo | pnpm workspace (`packages/*`, `apps/*`) |
 | Build / test / lint | tsup · vitest · `tsc --noEmit` |
 | External dep | `@typesafe-ai/sdk` (Jev) |
-| Docs site | Astro 7 (`site/`) |
+| Docs site | Astro 7 (`site/`), Marker + Material You design (Martian Mono · Mona Sans · Kalam) |
 
 ## Commands
 

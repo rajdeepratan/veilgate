@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Introduction · Veilgate docs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veilgate-mk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="vg {{theme}}" id="top" style="min-height: 100vh">
+<dc-import name="TopBar" theme="{{theme}}" hint-size="100%,104px"></dc-import>
+<div class="shell">
+<aside class="shell-spine"><dc-import name="Spine" theme="{{theme}}" active="intro" hint-size="224px,1000px"></dc-import></aside>
+<div class="sheet">
+<main class="shell-main">
+<article class="prose" style="--docno: '01'">
+<div class="stamp"><span>Flow <b>01</b> / 12</span><span>Start here</span><span>Overview</span></div>
+<h1>Introduction</h1>
+<p class="lede">Veilgate sits between your application and a cloud LLM. It strips secrets and personal data out of every outbound payload, then re-hydrates the model's reply so the end user still sees the original values.</p>
+<div class="ui" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 20px 0 30px">
+<span style="font-size: 14px; color: var(--muted); margin-right: 4px">Per span it decides to</span>
+<span class="chip allow">Allow</span><span class="chip redact">Redact</span><span class="chip reroute">Reroute</span><span class="chip block">Block</span>
+</div>
+<div class="code"><div class="code-head">quickstart.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">import</span> { redact, rehydrate } <span class="k">from</span> <span class="s">"veilgate"</span>;
+
+<span class="k">const</span> r = <span class="k">await</span> <span class="f">redact</span>(<span class="s">"My name is Alice Johnson."</span>);
+
+r.output;                       <span class="c">// "My name is <span class="p">[REDACTED_PII_1]</span>."  what the model sees</span>
+r.blocked;                      <span class="c">// false</span>
+<span class="f">rehydrate</span>(r.output, r.vault);   <span class="c">// "My name is Alice Johnson."     restored for the user</span></pre></div>
+<p>By default this runs in <strong>mock mode</strong>: deterministic, no network, no API key. Try the whole thing before wiring up a Jev key.</p>
+
+<h2 id="s1">The problem</h2>
+<p>Enterprises want frontier LLMs for support, log analysis, RAG ingestion and agents. GDPR, HIPAA, SOC 2 and IP-preservation policies make it risky to ship raw context across a vendor boundary, and existing sanitizers each fail in a characteristic way.</p>
+<div class="tbl"><table>
+<thead><tr><th>Approach</th><th>Mechanic</th><th>Primary failure mode</th></tr></thead>
+<tbody>
+<tr><td><strong>Regex / static rules</strong></td><td>Patterns + dictionaries</td><td>Misses contextual PII ("the VP of Sales who moved to Austin"); false positives on benign IDs</td></tr>
+<tr><td><strong>Small local NER</strong></td><td>spaCy / BERT-NER</td><td>Needs dedicated compute; weak on novel domain secrets and multi-sentence context</td></tr>
+<tr><td><strong>LLM-as-a-firewall</strong></td><td>Prompt a model to sanitize</td><td>1.5–5s of latency; doubles token cost; prompt-injectable</td></tr>
+</tbody></table></div>
+<p>Veilgate combines a <strong>zero-latency local regex fast-path</strong> for high-confidence secrets with <strong>Jev</strong>, a non-autoregressive calibrated model, for everything that needs semantic judgement.</p>
+
+<h2 id="s2">What you get</h2>
+<ul>
+<li><strong>No API key to try it.</strong> Everything runs in deterministic mock mode by default.</li>
+<li><strong>Fail-closed.</strong> Jev errors, missing reroute handlers and streaming bypasses all stop the request rather than leak.</li>
+<li><strong>Reversible.</strong> Redactions live in an in-memory vault keyed by typed placeholders (<code>[REDACTED_PII_1]</code>) and are restored on the response.</li>
+<li><strong>Framework-agnostic.</strong> A core engine plus drop-in middleware for HTTP proxies, the Vercel AI SDK and LangChain, and a CLI.</li>
+</ul>
+<div class="callout tip"><div class="ch">Next</div><p>Read <a href="/Install.dc.html">Install &amp; quickstart</a>, then <a href="/Pipeline.dc.html">The pipeline</a> to see how a payload is chunked, scored and routed.</p></div>
+
+<h2 id="s3">Why Jev (System One)</h2>
+<p>Jev is TypeSafe AI's specialized evaluation model. It emits <strong>calibrated probabilities</strong> (<code>P ∈ [0,1]</code>) over many independent checks <strong>in a single parallel pass</strong>, with no token-by-token generation.</p>
+<div class="tbl"><table>
+<thead><tr><th>Parameter</th><th>Value</th><th>What it buys you</th></tr></thead>
+<tbody>
+<tr><td>Latency</td><td><strong>70–200ms</strong></td><td>20+ compliance, privacy and secret checks at once, fast enough for a synchronous gateway</td></tr>
+<tr><td>Calibration</td><td><strong>P ∈ [0,1]</strong></td><td>Noul / Choice / Score primitives allow asymmetric per-domain thresholds</td></tr>
+<tr><td>Structure</td><td><strong>No schema drift</strong></td><td>Structured outputs can't hallucinate malformed JSON</td></tr>
+<tr><td>Cost</td><td><strong>$0.042 / MTok</strong></td><td>Input billed per MTok; evaluations carry no per-token generation cost</td></tr>
+</tbody></table></div>
+<p>Veilgate evaluates five detectors per span:</p>
+<div class="tbl"><table>
+<thead><tr><th>Detector</th><th>Primitive</th><th>Evaluates</th></tr></thead>
+<tbody>
+<tr><td><code>direct_pii</code></td><td>Noul</td><td>Explicit names, addresses, IDs</td></tr>
+<tr><td><code>contextual_quasi_identifier</code></td><td>Noul</td><td>Combined indirect identifiers</td></tr>
+<tr><td><code>credentials_or_secrets</code></td><td>Noul</td><td>API keys, tokens, passwords</td></tr>
+<tr><td><code>regulated_health_or_financial</code></td><td>Noul</td><td>HIPAA / PCI data</td></tr>
+<tr><td><code>sensitivity_severity</code></td><td>Score</td><td>0.0–1.0 structural-context severity</td></tr>
+</tbody></table></div>
+</article>
+<dc-import name="DocFooter" theme="{{theme}}" prev="" next="Install &amp; quickstart" next-href="/Install.dc.html" next-id="02" hint-size="100%,200px"></dc-import>
+</main>
+<aside class="shell-map"><dc-import name="MiniMap" theme="{{theme}}" docno="01" items="{{toc}}" hint-size="190px,260px"></dc-import></aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'light', toc: ['The problem', 'What you get', 'Why Jev (System One)'] };
+  }
+}
+</script>
+</body>
+</html>

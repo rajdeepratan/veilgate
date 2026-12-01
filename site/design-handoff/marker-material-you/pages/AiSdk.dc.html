@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>veilgate-ai-sdk · Veilgate docs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veilgate-mk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="vg {{theme}}" id="top" style="min-height: 100vh">
+<dc-import name="TopBar" theme="{{theme}}" hint-size="100%,104px"></dc-import>
+<div class="shell">
+<aside class="shell-spine"><dc-import name="Spine" theme="{{theme}}" active="aisdk" hint-size="224px,1000px"></dc-import></aside>
+<div class="sheet">
+<main class="shell-main">
+<article class="prose" style="--docno: '08'">
+<div class="stamp"><span>Flow <b>08</b> / 12</span><span>Packages</span><span>Vercel AI SDK</span><span>10 tests</span></div>
+<h1>veilgate-ai-sdk</h1>
+<p class="lede">A <code>LanguageModelV2Middleware</code> for the Vercel AI SDK. It redacts the prompt before the request reaches the provider, and refuses streams rather than let one bypass redaction.</p>
+<div class="code"><div class="code-head">terminal<button type="button" class="copy">Copy</button></div><pre>npm install veilgate-ai-sdk</pre></div>
+<div class="pkgline"><span class="tag">peer · <b>ai</b> v7+</span></div>
+
+<h2 id="s1">createRedactionMiddleware(options?)</h2>
+<div class="code"><div class="code-head">model.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">import</span> { wrapLanguageModel } <span class="k">from</span> <span class="s">"ai"</span>;
+<span class="k">import</span> { openai } <span class="k">from</span> <span class="s">"@ai-sdk/openai"</span>;
+<span class="k">import</span> { createRedactionMiddleware } <span class="k">from</span> <span class="s">"veilgate-ai-sdk"</span>;
+<span class="k">import</span> { PRESETS } <span class="k">from</span> <span class="s">"veilgate-policy"</span>;
+
+<span class="k">const</span> model = <span class="f">wrapLanguageModel</span>({
+  model: <span class="f">openai</span>(<span class="s">"gpt-4o"</span>),
+  middleware: <span class="f">createRedactionMiddleware</span>({ policy: PRESETS[<span class="s">"gdpr-strict"</span>] }),
+});
+
+<span class="c">// Prompts are redacted before they reach the provider.</span>
+<span class="k">await</span> <span class="f">generateText</span>({ model, prompt: <span class="s">"My name is Alice Johnson."</span> });</pre></div>
+<p>The middleware redacts the prompt in <code>wrapGenerate</code> before the request reaches the provider.</p>
+<div class="callout caution"><div class="ch">Streaming is fail-closed</div><p><code>wrapStream</code> throws <code>RedactionBlockedError</code> rather than let <code>streamText</code> send an unredacted prompt. Redacting and re-hydrating a live token stream is not implemented yet, so the middleware refuses the stream instead of leaking. Use <code>generateText</code> for redacted calls today, or catch the error and fall back.</p></div>
+
+<h2 id="s2">redactPrompt(prompt, options?)</h2>
+<p>The lower-level helper the middleware uses, to redact an AI SDK prompt directly:</p>
+<div class="code"><div class="code-head">prompt.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">import</span> { redactPrompt } <span class="k">from</span> <span class="s">"veilgate-ai-sdk"</span>;
+
+<span class="k">const</span> { prompt, vault, blocked } = <span class="k">await</span> <span class="f">redactPrompt</span>(originalPrompt, { policy });</pre></div>
+
+<h2 id="s3">Exports</h2>
+<div class="tbl"><table>
+<thead><tr><th>Export</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>createRedactionMiddleware</code></td><td>The <code>LanguageModelV2Middleware</code> factory</td></tr>
+<tr><td><code>RedactionBlockedError</code></td><td>Thrown on a <code>BLOCK</code>, and on any stream call</td></tr>
+<tr><td><code>redactPrompt</code></td><td>Redact an AI SDK prompt directly</td></tr>
+</tbody></table></div>
+</article>
+<dc-import name="DocFooter" theme="{{theme}}" prev="veilgate-proxy" prev-href="/Proxy.dc.html" prev-id="07" next="veilgate-langchain" next-href="/LangChain.dc.html" next-id="09" hint-size="100%,200px"></dc-import>
+</main>
+<aside class="shell-map"><dc-import name="MiniMap" theme="{{theme}}" docno="08" items="{{toc}}" hint-size="190px,240px"></dc-import></aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'light', toc: ['createRedactionMiddleware', 'redactPrompt', 'Exports'] };
+  }
+}
+</script>
+</body>
+</html>

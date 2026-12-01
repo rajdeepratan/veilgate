@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Veilgate identity · Marker + Material You</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veilgate-mk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+.sw{display:flex;flex-direction:column;gap:6px}
+.sw i{display:block;height:56px;border-radius:12px;border:1px solid var(--md-outline-variant)}
+.sw b{font-family:"Martian Mono",monospace;font-size:11px;font-weight:600;letter-spacing:-.03em}
+.sw span{font-family:"Martian Mono",monospace;font-size:10px;color:var(--muted)}
+.panel{border-radius:28px;background:var(--md-surface-low);padding:26px}
+.row{display:grid;grid-template-columns:1fr 190px;gap:16px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--md-outline-variant)}
+.row:last-child{border-bottom:0}
+</style>
+</helmet>
+<div class="vg light" style="width: 1600px; height: 1640px; box-sizing: border-box; padding: 56px 64px; overflow: hidden; display: flex; flex-direction: column; gap: 40px">
+
+<div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 56px; align-items: end">
+<div>
+<div class="stamp"><span>Identity</span><span>B · Marker and margin notes</span><span>Material You · graphite + garnet</span></div>
+<h1 class="display" style="margin: 20px 0 0; font-size: 58px; line-height: 1.04">A redaction bar, a marker, and <span class="hl">one note in the margin.</span></h1>
+</div>
+<div>
+<p style="margin: 0; font-size: 17px; color: var(--muted)">The structure is the Material You docs site: app bar, navigation drawer, tonal surfaces, pill indicators. Direction B supplies the voice: a garnet highlighter on the words that matter, hand-circled section numbers, and handwritten margin notes from the person who built it.</p>
+<span class="mk-note" style="margin-top: 14px">color means: data was touched here.</span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px">
+<div class="panel">
+<div class="sec-h" style="border-top: 0; padding-top: 0"><span class="n">1</span><h2>Color roles</h2></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px 12px">
+<div class="sw"><i style="background: #252526"></i><b>primary</b><span>#252526 · buttons, rail</span></div>
+<div class="sw"><i style="background: #a33b3d"></i><b>garnet</b><span>#a33b3d · redact, ink</span></div>
+<div class="sw"><i style="background: #ffdad8"></i><b>garnet container</b><span>#ffdad8 · marker, current</span></div>
+<div class="sw"><i style="background: #ffb3b0"></i><b>garnet light</b><span>#ffb3b0 · tokens on dark</span></div>
+<div class="sw"><i style="background: #e5e1e2"></i><b>secondary</b><span>#e5e1e2 · tonal buttons</span></div>
+<div class="sw"><i style="background: #313032"></i><b>inverse surface</b><span>#313032 · code</span></div>
+<div class="sw"><i style="background: #fcf8fa"></i><b>surface</b><span>#fcf8fa · page</span></div>
+<div class="sw"><i style="background: #f6f2f4"></i><b>container low</b><span>#f6f2f4 · app bar</span></div>
+<div class="sw"><i style="background: #f1edef"></i><b>container</b><span>#f1edef · drawer</span></div>
+<div class="sw"><i style="background: #ebe7e9"></i><b>container high</b><span>#ebe7e9 · notes</span></div>
+<div class="sw"><i style="background: #1c1b1d"></i><b>on surface</b><span>#1c1b1d · text</span></div>
+<div class="sw"><i style="background: #141315"></i><b>dark surface</b><span>#141315</span></div>
+</div>
+</div>
+<div class="panel">
+<div class="sec-h" style="border-top: 0; padding-top: 0"><span class="n">2</span><h2>Type</h2></div>
+<div class="row"><span class="display" style="font-size: 34px; line-height: 1.05">Policy engine</span><span class="label">Martian Mono 600</span></div>
+<div class="row"><span style="font-size: 17px">Redactions are stored in a <strong>reversible vault</strong> mapping each placeholder to its original value.</span><span class="label">Mona Sans 400</span></div>
+<div class="row"><span class="hand" style="font-size: 22px">regex runs first, before any network call</span><span class="label">Kalam · margin notes</span></div>
+<div class="row"><span class="mono" style="font-size: 13px">email <span class="ph">[REDACTED_PII_1]</span></span><span class="label">Martian Mono · code</span></div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px">
+<div class="panel">
+<div class="sec-h" style="border-top: 0; padding-top: 0"><span class="n">3</span><h2>Components</h2></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 18px"><a class="btn btn-primary" href="#a">Filled</a><a class="btn" href="#a">Tonal</a><span class="tag">v0.1.0</span><span class="chip allow">Allow</span><span class="chip redact">Redact</span><span class="chip reroute">Reroute</span><span class="chip block">Block</span></div>
+<div class="callout tip"><div class="ch">psst, a tip</div><p>Start from a preset and override only what you need.</p></div>
+<div class="callout note"><div class="ch">Note</div><p>Neutral container, so garnet keeps one meaning.</p></div>
+<div class="callout caution"><div class="ch">Careful</div><p>Live mode sends spans to Jev. Check your data agreement first.</p></div>
+<div class="code" style="margin: 0"><div class="code-head">example.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">const</span> r = <span class="k">await</span> <span class="f">redact</span>(<span class="s">"email Alice Johnson"</span>);
+r.output; <span class="c">// "email <span class="p">[REDACTED_PII_1]</span>"</span></pre></div>
+</div>
+<div class="panel">
+<div class="sec-h" style="border-top: 0; padding-top: 0"><span class="n">4</span><h2>Spine</h2></div>
+<ol class="sp-list" style="background: var(--md-surface-container); border-radius: 24px; padding: 10px 10px 10px 4px">
+<li class="sp-item passed" style="--i: 0"><span class="sp-rail"><span class="sp-charge"></span></span><a class="sp-link" href="#a"><span class="sp-stub"></span><span class="sp-node"></span><span class="sp-id">02</span><span class="sp-label">Read</span></a></li>
+<li class="sp-item active" style="--i: 1"><span class="sp-rail"><span class="sp-charge"></span></span><a class="sp-link" href="#a" aria-current="page"><span class="sp-stub"></span><span class="sp-node"></span><span class="sp-id">03</span><span class="sp-label">Current page</span></a></li>
+<li class="sp-item upcoming"><span class="sp-rail"><span class="sp-charge"></span></span><a class="sp-link" href="#a"><span class="sp-stub"></span><span class="sp-node"></span><span class="sp-id">04</span><span class="sp-label">Ahead</span></a></li>
+<li class="sp-item upcoming tap"><span class="sp-rail"><span class="sp-charge"></span></span><a class="sp-link" href="#a"><span class="sp-stub"></span><span class="sp-node"></span><span class="sp-id">05</span><span class="sp-label sp-pkg">package</span></a></li>
+</ol>
+<span class="mk-note">you are on stop 3 of 12</span>
+<div class="prose" style="--docno: '03'; margin-top: 8px"><h2 style="margin-top: 20px">Hand-circled numbers</h2></div>
+</div>
+</div>
+
+<div class="vg dark panel" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center; border-radius: 28px">
+<div style="display: flex; align-items: center; gap: 16px; color: var(--md-on-surface)">
+<svg viewBox="0 0 44 30" width="80" height="55" aria-hidden="true"><rect x="2" y="3" width="40" height="24" rx="9" fill="currentColor"></rect><path d="M10 15 Q21 12 34 15" fill="none" stroke="var(--mk-garnet-c)" stroke-width="3.5" stroke-linecap="round"></path></svg>
+<span class="display" style="font-size: 40px">veilgate</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><a class="btn btn-primary" href="#a">Start the quickstart</a><a class="btn" href="#a">Read the pipeline</a><span class="chip redact">Redact</span><span class="chip block">Block</span><span class="hand" style="font-size: 18px">dark mode, same rules</span></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

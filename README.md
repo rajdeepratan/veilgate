@@ -13,7 +13,7 @@
 > A PII & DLP redaction firewall for LLM pipelines — a hybrid **regex fast-path** + **TypeSafe Jev (System One)** calibrated evaluation. Mock-first, framework-agnostic, reversible.
 
 - **Repository:** https://github.com/rajdeepratan/veilgate
-- **Docs site:** **https://rajdeepratan.com/veilgate** — an Astro "datasheet" docs site in [`site/`](site/) (run locally with `cd site && npm run dev`; deploy notes in [`site/DEPLOY.md`](site/DEPLOY.md))
+- **Docs site:** **https://rajdeepratan.com/veilgate** — an Astro docs site (Marker + Material You design) in [`site/`](site/) (run locally with `cd site && npm run dev`; deploy notes in [`site/DEPLOY.md`](site/DEPLOY.md))
 
 Veilgate sits between your application and the cloud LLM you want to protect. It strips secrets and
 personal data out of every outbound payload, decides per span whether to **allow**, **redact**,
@@ -434,7 +434,7 @@ ambient state (covered by a regression test, `packages/core/test/redact.test.ts`
 
 ## Documentation
 
-The full documentation lives in [`site/`](site/) — an Astro "datasheet"-styled docs site that renders
+The full documentation lives in [`site/`](site/) — an Astro docs site (Marker + Material You design) that renders
 the markdown in `site/src/content/docs/**`. It covers the introduction, install, the pipeline, modes,
 one page per package, the policy model, and an architecture reference with diagrams.
 

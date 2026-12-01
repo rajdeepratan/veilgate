@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roadmap · Veilgate docs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veilgate-mk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="vg {{theme}}" id="top" style="min-height: 100vh">
+<dc-import name="TopBar" theme="{{theme}}" hint-size="100%,104px"></dc-import>
+<div class="shell">
+<aside class="shell-spine"><dc-import name="Spine" theme="{{theme}}" active="roadmap" hint-size="224px,1000px"></dc-import></aside>
+<div class="sheet">
+<main class="shell-main">
+<article class="prose" style="--docno: '12'">
+<div class="stamp"><span>Flow <b>12</b> / 12</span><span>Reference</span><span>rev 0.1.0</span></div>
+<h1>Roadmap</h1>
+<p class="lede">What Veilgate ships today, and what is planned next.</p>
+
+<h2 id="s1">Delivered</h2>
+<p>A pnpm workspace monorepo of six packages, <strong>113 tests</strong>, all type-checking against real dependency types. Each package was built test-first (red → green) and passed a per-cycle security review.</p>
+<div class="tbl"><table>
+<thead><tr><th>Package</th><th>npm name</th><th style="text-align: right">Tests</th></tr></thead>
+<tbody>
+<tr><td>Core</td><td><a href="/Core.dc.html"><code>veilgate</code></a></td><td style="text-align: right" class="mono">48</td></tr>
+<tr><td>Policy</td><td><a href="/Policy.dc.html"><code>veilgate-policy</code></a></td><td style="text-align: right" class="mono">19</td></tr>
+<tr><td>HTTP proxy</td><td><a href="/Proxy.dc.html"><code>veilgate-proxy</code></a></td><td style="text-align: right" class="mono">10</td></tr>
+<tr><td>Vercel AI SDK</td><td><a href="/AiSdk.dc.html"><code>veilgate-ai-sdk</code></a></td><td style="text-align: right" class="mono">10</td></tr>
+<tr><td>LangChain</td><td><a href="/LangChain.dc.html"><code>veilgate-langchain</code></a></td><td style="text-align: right" class="mono">11</td></tr>
+<tr><td>CLI</td><td><a href="/Cli.dc.html"><code>veilgate-cli</code></a></td><td style="text-align: right" class="mono">15</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td style="text-align: right" class="mono"><strong>113</strong></td></tr>
+</tbody></table></div>
+
+<h2 id="s2">Planned</h2>
+<p style="color: var(--muted)">Priorities, not promises. The order can change based on what people actually need.</p>
+<div class="tbl"><table>
+<thead><tr><th>Item</th><th>What it adds</th></tr></thead>
+<tbody>
+<tr><td><strong>MCP interceptor</strong><br><code>middleware-mcp</code></td><td>Redact tool-call parameters flowing through the Model Context Protocol</td></tr>
+<tr><td><strong>Redis-backed vault</strong></td><td>Durable, shared re-hydration across processes and instances. The vault is in-memory today.</td></tr>
+<tr><td><strong>Python port</strong></td><td>Veilgate on PyPI, mirroring the TypeScript core</td></tr>
+<tr><td><strong>Live-mode adapter verification</strong></td><td>The wrapper around <code>@typesafe-ai/sdk</code> is the one piece still pending verification against the real SDK types. Mock mode and injected clients are complete and tested; see <a href="/Modes.dc.html">Mock vs. live mode</a>.</td></tr>
+<tr><td><strong>Streaming redaction</strong></td><td>Redact and re-hydrate over a live token stream, so the Vercel AI SDK <code>wrapStream</code> path can forward instead of failing closed</td></tr>
+</tbody></table></div>
+
+<h2 id="s3">Known limits</h2>
+<div class="callout caution"><div class="ch">Caution</div><p>Don't rely on the live Jev adapter in production until its verification lands. For production today, inject a verified client via <code>redact(payload, { mode: "live", client })</code>.</p></div>
+</article>
+<dc-import name="DocFooter" theme="{{theme}}" prev="The policy model" prev-href="/PolicyModel.dc.html" prev-id="11" next="" hint-size="100%,200px"></dc-import>
+</main>
+<aside class="shell-map"><dc-import name="MiniMap" theme="{{theme}}" docno="12" items="{{toc}}" hint-size="190px,240px"></dc-import></aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'light', toc: ['Delivered', 'Planned', 'Known limits'] };
+  }
+}
+</script>
+</body>
+</html>

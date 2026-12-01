@@ -3,7 +3,7 @@
 # Veilgate Docs Site
 
 The Astro 7 documentation site for Veilgate. Renders the markdown in `src/content/docs/**` through a
-bespoke "datasheet" design. Not a pnpm-workspace member — it has its own `node_modules` and uses
+bespoke "Marker + Material You" design (graphite + garnet). Not a pnpm-workspace member — it has its own `node_modules` and uses
 `npm`. The library packages are at the repo root (see the root `CLAUDE.md`).
 
 ## Agent Orchestration
@@ -31,8 +31,8 @@ bespoke "datasheet" design. Not a pnpm-workspace member — it has its own `node
 |---|---|
 | Framework | Astro 7 |
 | Package manager | npm (standalone, not the pnpm workspace) |
-| Styling | one hand-written stylesheet, `src/styles/site.css` (datasheet design) |
-| Fonts | Archivo · Source Serif 4 · IBM Plex Mono (Google Fonts) |
+| Styling | one hand-written stylesheet, `src/styles/site.css` (Marker + Material You, graphite + garnet) |
+| Fonts | Martian Mono · Mona Sans · Kalam (Google Fonts) |
 | Markdown | remark/rehype plugins in `src/plugins/` + Shiki (custom theme) |
 | Search | Pagefind (postbuild) |
 
@@ -52,7 +52,8 @@ src/content/docs/   markdown pages (guides/ · packages/ · reference/)
 src/nav.ts          reading order → spine, pager, stamp, flow numbers
 src/styles/site.css the whole design system
 src/plugins/        remark-callouts · rehype-code-frame · -table-wrap · -placeholders · -policy-chips
-src/shiki-datasheet.mjs  custom Shiki code theme (datasheet palette)
+src/shiki-datasheet.mjs  custom Shiki code theme (dark code palette, both modes)
+design-handoff/marker-material-you/  the design reference (handoff README, CSS, page mocks)
 src/layouts/, src/components/   Base, DocsLayout, Header, Head, SearchModal
 ```
 

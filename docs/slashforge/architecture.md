@@ -41,7 +41,7 @@ packages/middleware-proxy  veilgate-proxy — gateway + Node HTTP handler
 packages/middleware-vercel veilgate-ai-sdk — Vercel AI SDK middleware
 packages/middleware-langchain veilgate-langchain — LangChain Runnable
 apps/cli                   veilgate-cli — redact / bench, bin `veilgate`
-site/                      Astro docs site (datasheet design)
+site/                      Astro docs site (Marker + Material You design)
 examples/                  demo.mjs, serve.mjs
 docs/slashforge/           this spec home
 ```
@@ -56,7 +56,7 @@ docs/slashforge/           this spec home
   model in the clear.
 - **Integrations** are thin adapters (one direction of dependency): redact inbound → call the
   wrapped model/destination → re-hydrate the reply. All fail closed.
-- **Docs site** renders the markdown in `site/src/content/docs/**` through a bespoke datasheet design
+- **Docs site** renders the markdown in `site/src/content/docs/**` through a bespoke Marker + Material You design (graphite + garnet)
   (`site/src/styles/site.css`, spine nav from `src/nav.ts`, remark/rehype pipeline).
 
 ## Known gaps / roadmap

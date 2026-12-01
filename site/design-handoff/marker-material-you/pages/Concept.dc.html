@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction B · Marker and margin notes, Material You</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700;800&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+.mb{
+  --primary:#252526;--on-primary:#ffffff;--primary-container:#3b3a3c;
+  --secondary-container:#e5e1e2;--on-secondary-container:#1c1b1d;
+  --tertiary:#a33b3d;--tertiary-container:#ffdad8;--on-tertiary-container:#410008;
+  --surface:#fcf8fa;--s-lowest:#ffffff;--s-low:#f6f2f4;--s-cont:#f1edef;--s-high:#ebe7e9;--s-highest:#e5e1e3;
+  --on-surface:#1c1b1d;--on-surface-variant:#47464a;--outline:#78767b;--outline-variant:#c8c5ca;--inverse-surface:#313032;--inverse-on-surface:#f3eff1;
+  font-family:"Mona Sans",system-ui,sans-serif;color:var(--on-surface);background:var(--surface)
+}
+.mono{font-family:"Martian Mono",monospace;letter-spacing:-.03em}
+.disp{font-family:"Martian Mono",monospace;letter-spacing:-.06em}
+.hl{background:linear-gradient(180deg,transparent 50%,var(--tertiary-container) 50%,var(--tertiary-container) 94%,transparent 94%);padding:0 6px;border-radius:4px}
+.hand{font-family:Kalam,cursive;color:var(--tertiary)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 20px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;position:relative;overflow:hidden}
+.pill::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s}
+.pill:hover::after{opacity:.08}
+.stamp{display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:999px;font:600 11.5px "Martian Mono",monospace;letter-spacing:.02em}
+.node{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:999px;font:600 11px "Martian Mono",monospace;background:var(--s-highest);color:var(--on-surface-variant);flex:0 0 auto}
+.navi{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px 0 10px;border-radius:999px;color:var(--on-surface-variant);text-decoration:none;font-size:15px;font-weight:500}
+.navi:hover{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.navi.on{background:var(--tertiary-container);color:var(--on-tertiary-container);font-weight:700}
+.navi.on .node{background:var(--tertiary);color:#fff}
+.navi.done .node{background:var(--primary);color:#fff}
+</style>
+</helmet>
+<div class="mb" style="width: 1440px; height: 1000px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; gap: 28px; margin: 16px 24px 0; padding: 12px 16px 12px 28px; background: var(--s-low); border-radius: 28px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg viewBox="0 0 44 30" width="44" height="30" aria-hidden="true"><rect x="2" y="3" width="40" height="24" rx="9" fill="var(--primary)"></rect><path d="M10 15 Q21 12 34 15" fill="none" stroke="var(--tertiary-container)" stroke-width="3.5" stroke-linecap="round"></path></svg>
+<span class="disp" style="font-weight: 700; font-size: 22px">veilgate</span>
+</div>
+<nav style="display: flex; gap: 4px"><a class="pill" href="#d" style="background: var(--secondary-container); color: var(--on-secondary-container)">Docs</a><a class="pill" href="#d" style="color: var(--on-surface-variant)">Packages</a><a class="pill" href="#d" style="color: var(--on-surface-variant)">Roadmap</a></nav>
+<span style="margin-left: auto; display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--s-highest); color: var(--on-surface-variant); font-size: 14px; min-width: 220px">Search docs<span class="mono" style="margin-left: auto; font-size: 11px">/</span></span>
+<span class="hand" style="font-size: 18px">v0.1.0, MIT, made by a human</span>
+<a class="pill" href="https://github.com/rajdeepratan/veilgate" style="background: var(--primary); color: var(--on-primary)">GitHub</a>
+</header>
+
+<section style="padding: 46px 56px 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; position: relative">
+<div>
+<h1 class="disp" style="margin: 0 0 22px; font-size: 56px; line-height: 1.06; font-weight: 600">The model only ever sees <span class="hl">placeholders.</span></h1>
+<p style="margin: 0 0 30px; font-size: 19px; line-height: 1.55; max-width: 600px; color: var(--on-surface-variant)">Veilgate sits between your app and a cloud model. It takes the names, keys and numbers out of every payload, and puts them back in the reply.</p>
+<div style="display: flex; gap: 12px; align-items: center">
+<a class="pill" href="#d" style="height: 52px; padding: 0 28px; font-size: 16px; background: var(--primary); color: var(--on-primary)">Try it, no API key</a>
+<span class="mono" style="display: inline-flex; align-items: center; height: 52px; padding: 0 22px; border-radius: 999px; background: var(--s-high); font-size: 14px">$ npm i veilgate</span>
+</div>
+</div>
+
+<div style="position: relative; padding-top: 4px">
+<div style="background: var(--s-cont); border-radius: 28px; padding: 26px 28px">
+<p class="mono" style="margin: 0 0 6px; font-size: 11.5px; color: var(--on-surface-variant)">your app sends</p>
+<p class="mono" style="margin: 0 0 20px; font-size: 16px">email Alice Johnson, ssn 123-45-6789</p>
+<div style="height: 1px; background: var(--outline-variant); margin: 0 0 18px"></div>
+<p class="mono" style="margin: 0 0 6px; font-size: 11.5px; color: var(--on-surface-variant)">the model gets</p>
+<p class="mono" style="margin: 0; font-size: 16px; display: flex; align-items: center; gap: 10px">email <svg viewBox="0 0 300 30" width="280" height="28" aria-label="redacted" role="img"><path d="M4 6 Q60 2 130 5 T296 4 L297 25 Q220 29 150 26 T3 25 Z" fill="var(--primary)"></path></svg></p>
+</div>
+<p class="hand" style="position: absolute; right: 4px; top: 196px; margin: 0; font-size: 21px; line-height: 1.2; width: 250px; transform: rotate(-3deg)">never leaves your server. Alice stays home.</p>
+<svg style="position: absolute; right: 246px; top: 164px" width="70" height="50" viewBox="0 0 70 50" aria-hidden="true"><path d="M66 40 Q40 44 22 24 Q14 14 8 6" fill="none" stroke="var(--tertiary)" stroke-width="2.5" stroke-linecap="round"></path><path d="M3 14 L8 5 L17 9" fill="none" stroke="var(--tertiary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="display: flex; gap: 8px; margin-top: 96px; flex-wrap: wrap">
+<span class="stamp" style="border: 1px solid var(--outline); color: var(--on-surface-variant)">ALLOW</span>
+<span class="stamp" style="background: var(--tertiary); color: #fff">REDACT</span>
+<span class="stamp" style="border: 1.5px dashed var(--on-surface); color: var(--on-surface)">REROUTE</span>
+<span class="stamp" style="background: var(--primary); color: #fff">BLOCK</span>
+</div>
+</div>
+</section>
+
+<section style="margin: 40px 24px 0; flex: 1; background: var(--s-low); border-radius: 28px 28px 0 0; display: grid; grid-template-columns: 290px 1fr 240px; overflow: hidden">
+<nav aria-label="Docs" style="padding: 22px 14px 0 14px; background: var(--s-cont); border-radius: 28px 0 0 0; position: relative">
+<span class="mono" style="display: block; padding: 0 0 10px 14px; font-weight: 600; font-size: 11px; color: var(--on-surface-variant)">START HERE</span>
+<span aria-hidden="true" style="position: absolute; left: 38px; top: 74px; width: 3px; height: 112px; border-radius: 3px; background: linear-gradient(var(--primary) 66%, var(--outline-variant) 66%)"></span>
+<div style="position: relative; display: flex; flex-direction: column; gap: 2px">
+<a class="navi done" href="#d"><span class="node">01</span>Introduction</a>
+<a class="navi done" href="#d"><span class="node">02</span>Install &amp; quickstart</a>
+<a class="navi on" href="#d" aria-current="page"><span class="node">03</span>The pipeline</a>
+<a class="navi" href="#d"><span class="node">04</span>Mock vs. live</a>
+</div>
+<span class="hand" style="display: block; margin: 14px 0 0 16px; font-size: 17px">you are on stop 3 of 12</span>
+</nav>
+<div style="padding: 26px 40px 0; background: var(--s-lowest)">
+<h2 class="disp" style="margin: 0 0 10px; font-size: 34px; font-weight: 600">The pipeline</h2>
+<p style="margin: 0 0 18px; font-size: 17px; line-height: 1.6; max-width: 620px; color: var(--on-surface-variant)">Every <span class="mono" style="font-size: 13.5px; padding: 2px 7px; border-radius: 8px; background: var(--s-high); color: var(--on-surface)">redact()</span> call runs four stages. When rules overlap on a span, the <span class="hl" style="color: var(--on-surface)">highest-priority action wins</span>.</p>
+<div class="mono" style="border-radius: 20px; padding: 18px 22px; font-size: 13px; line-height: 1.9; max-width: 700px; background: var(--inverse-surface); color: var(--inverse-on-surface)">const r = await redact("email Alice Johnson, ssn 123-45-6789");<br>r.output; <span style="opacity: .6">// "email </span><span style="background: var(--tertiary-container); color: var(--on-tertiary-container); padding: 2px 7px; border-radius: 6px">[REDACTED_PII_1]</span><span style="opacity: .6">"</span></div>
+</div>
+<aside style="padding: 30px 24px 0 18px; background: var(--s-lowest)">
+<div style="background: var(--tertiary-container); border-radius: 20px 20px 20px 6px; padding: 14px 16px; transform: rotate(-1.5deg)">
+<p class="hand" style="margin: 0; font-size: 18px; line-height: 1.3; color: var(--on-tertiary-container)">Regex runs first, before any network call. Secrets it catches are free to strip.</p>
+</div>
+<svg style="margin: 8px 0 0 10px" width="90" height="40" viewBox="0 0 90 40" aria-hidden="true"><path d="M86 6 Q50 4 30 22 Q20 30 6 32" fill="none" stroke="var(--tertiary)" stroke-width="2.5" stroke-linecap="round"></path><path d="M14 25 L5 32 L15 37" fill="none" stroke="var(--tertiary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</aside>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
