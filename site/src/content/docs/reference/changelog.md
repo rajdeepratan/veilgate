@@ -8,7 +8,7 @@ lockstep** — one release is one version across all of them. The full history a
 [`CHANGELOG.md`](https://github.com/rajdeepratan/veilgate/blob/main/CHANGELOG.md) and the
 [GitHub releases](https://github.com/rajdeepratan/veilgate/releases).
 
-## 0.1.1 — unreleased
+## 0.1.1 — 2026-12-01
 
 ### Fixed
 
