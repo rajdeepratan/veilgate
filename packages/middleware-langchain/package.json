@@ -1,6 +1,6 @@
 {
   "name": "veilgate-langchain",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "LangChain Runnable that redacts PII/secrets from chat messages with veilgate.",
   "license": "MIT",
   "type": "module",

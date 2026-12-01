@@ -1,6 +1,6 @@
 {
   "name": "veilgate-ai-sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Vercel AI SDK middleware that redacts PII/secrets from prompts with veilgate.",
   "license": "MIT",
   "type": "module",
