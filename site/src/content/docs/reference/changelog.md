@@ -8,6 +8,15 @@ lockstep** — one release is one version across all of them. The full history a
 [`CHANGELOG.md`](https://github.com/rajdeepratan/veilgate/blob/main/CHANGELOG.md) and the
 [GitHub releases](https://github.com/rajdeepratan/veilgate/releases).
 
+## 0.1.1 — unreleased
+
+### Fixed
+
+- **Live Jev adapter verified** — rewrote the built-in `@typesafe-ai/sdk` wrapper to the real v0.7
+  API (`TypeSafeClient`, a `noul()` / `score()` question map, nested answer parsing); now
+  type-checked against the SDK and covered by an integration test against the real API, so
+  `mode: "live"` works in production without injecting a client.
+
 ## 0.1.0 — 2026-11-30
 
 Initial public release — all six packages published to npm.

@@ -13,10 +13,10 @@ description: Veilgate runs deterministically in mock mode with no API key, and c
 | Use for | CI, local dev, demos, tests | Production |
 
 **Which should I use?** Stay in **mock mode** for local dev, tests and CI — it needs nothing. For
-**production**, use live mode and **[inject your own Jev client](#injecting-your-own-client)**: you
-build and authenticate it, Veilgate just calls it. The quickest way to *try* live mode is to let
-Veilgate build the client from your `TYPESAFE_API_KEY` — but that built-in path is still unverified
-against the real SDK, so it's for experimentation, not production.
+**production**, switch to live mode: let Veilgate build the client from your `TYPESAFE_API_KEY`, or
+**[inject your own Jev client](#injecting-your-own-client)**. The built-in path is verified against
+the real `@typesafe-ai/sdk` by an integration test, so either works; inject your own client when you
+want full control over how the SDK client is constructed and authenticated.
 
 ## Mock mode
 
@@ -35,8 +35,8 @@ Switch with `mode: "live"` and Veilgate calls the real Jev API. To do that it ne
 
 - **Veilgate builds the client for you** (default) — just pass `mode: "live"`; it constructs the
   SDK client internally and reads your API key then. See [Supplying the API key](#supplying-the-api-key).
-- **You inject your own client** through `options.client` — recommended for production. See
-  [Injecting your own client](#injecting-your-own-client).
+- **You inject your own client** through `options.client` — for full control over how the SDK
+  client is built and authenticated. See [Injecting your own client](#injecting-your-own-client).
 
 ```ts title="live.ts"
 await redact(text, { mode: "live" });                      // Veilgate builds the client; reads TYPESAFE_API_KEY
@@ -99,10 +99,10 @@ gitignored — never commit a real key.
 
 ## Injecting your own client
 
-:::caution[Recommended for production]
-The built-in client wrapper around `@typesafe-ai/sdk` is the one part still **unverified** against
-the real SDK types. Mock mode and an injected `client` are fully exercised and tested, so for
-production today, inject your own verified client. See the [roadmap](../../reference/roadmap).
+:::note[When to inject your own client]
+The built-in wrapper around `@typesafe-ai/sdk` is covered by an integration test against the real
+API, so `mode: "live"` works in production as-is. Inject your own `client` when you want to control
+how the SDK client is constructed and authenticated, reuse an existing one, or pass a test double.
 :::
 
 You give `options.client` any object with a `systemOne()` method. Its contract:

@@ -411,15 +411,15 @@ dataset, plus an estimated cost per 10k requests.
 | Determinism | Fully deterministic fixtures | Model-driven |
 | Use for | CI, local dev, demos, tests | Production |
 
-**Which to use:** mock for dev, tests and CI. For **production**, inject your own verified Jev client
-(you build and authenticate it; Veilgate just calls it). Letting Veilgate build the client from your
-`TYPESAFE_API_KEY` is the quickest way to try live mode, but that built-in path is still unverified
-against the real SDK — see the honest limit below.
+**Which to use:** mock for dev, tests and CI. For **production**, switch to live mode — let Veilgate
+build the client from `TYPESAFE_API_KEY`, or inject your own. The built-in path is verified against
+the real `@typesafe-ai/sdk` by an integration test; inject your own client when you want full control
+over how the SDK client is constructed and authenticated.
 
 ```ts
 await redact(text, { mode: "live" });                      // Veilgate builds the client; reads TYPESAFE_API_KEY
 await redact(text, { mode: "live", jev: { apiKey } });     // …with the key passed explicitly instead
-await redact(text, { mode: "live", client: myJevClient }); // …or inject your own client (recommended for prod)
+await redact(text, { mode: "live", client: myJevClient }); // …or inject your own client (full control)
 ```
 
 **Supplying the key** — only when Veilgate builds the client (an injected client carries its own, and
@@ -505,7 +505,7 @@ This repo is set up for the **SlashForge** spec-driven workflow (the `.claude/` 
 ## Project status & honest limits
 
 - **Shipped and green:** all six packages, **113 tests** passing; the Astro docs site builds and serves.
-- **Live Jev path is unverified** — only mock mode and an injected client are tested (see above).
+- **Live Jev path verified** — the built-in adapter is type-checked against `@typesafe-ai/sdk` and covered by an integration test against the real API; mock mode stays the deterministic default.
 - **Presets are tunable defaults, not certified compliance.**
 - **Jev performance figures** (latency, throughput) are **TypeSafe's published numbers for the model**,
   not benchmarks of this library.
@@ -514,15 +514,13 @@ This repo is set up for the **SlashForge** spec-driven workflow (the `.claude/` 
 ## Roadmap
 
 Delivered: core engine, policy presets + loader, HTTP proxy, Vercel AI SDK and
-LangChain middlewares, CLI + benchmark, docs site, git repository.
+LangChain middlewares, CLI + benchmark, docs site, npm release, and a verified live-mode adapter.
 
 Not yet built (from the original monorepo plan):
 
 - **MCP interceptor** middleware (`middleware-mcp`) — tool-call parameter redaction
 - **Redis-backed vault** — durable/shared re-hydration across processes
 - **Python port** — `veilgate` on PyPI
-- **Live-mode adapter** — verify/rewrite the `@typesafe-ai/sdk` wrapper against the
-  real SDK types and add a contract test (mock mode is complete today)
 
 ## License
 

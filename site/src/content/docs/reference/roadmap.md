@@ -1,6 +1,6 @@
 ---
 title: Roadmap
-description: What Veilgate ships today, and what is planned next — the MCP interceptor, a Redis-backed vault, a Python port, and verifying the live-mode adapter.
+description: What Veilgate ships today, and what is planned next — the MCP interceptor, a Redis-backed vault, a Python port, and streaming redaction.
 ---
 
 ## Delivered
@@ -17,7 +17,9 @@ dependency types.
 | LangChain | `veilgate-langchain` | 11 |
 | CLI | `veilgate-cli` | 15 |
 
-Each package was built test-first (red → green) and passed a per-cycle security review.
+Each package was built test-first (red → green) and passed a per-cycle security review. All six are
+published to npm, and the built-in live adapter is verified against the real `@typesafe-ai/sdk` by an
+integration test.
 
 ## Planned
 
@@ -30,15 +32,12 @@ Priorities, not promises — the order can change based on what people actually 
 - **Redis-backed vault** — durable, shared re-hydration across processes and instances (the
   vault is in-memory today).
 - **Python port** — `Veilgate` on PyPI, mirroring the TypeScript core.
-- **Live-mode adapter verification** — the built-in wrapper around `@typesafe-ai/sdk` is the one
-  piece still pending verification against the real SDK types. Mock mode and injected clients are
-  complete and tested; see [Mock vs. live mode](../../guides/modes).
 - **Streaming redaction** — redact-plus-re-hydrate over a live token stream, so the Vercel AI
   SDK `wrapStream` path can forward instead of failing closed.
 
 ## Known limits
 
 :::caution
-The live Jev adapter should not be relied on in production until its verification lands. For
-production today, inject a verified client via `redact(payload, { mode: "live", client })`.
+Presets are tunable starting points, **not certified** compliance. The Jev performance figures are
+TypeSafe's published numbers for the model, not benchmarks of this library.
 :::
