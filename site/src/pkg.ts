@@ -5,6 +5,12 @@
  * shared footer — and both froze at v4.0.1 while npm served 4.3.1. Deriving it
  * removes the class of bug rather than the instance.
  *
+ * Read from the **published** `veilgate` core manifest (`packages/core`), NOT the
+ * private workspace-root `package.json`. The root is not a workspace member, so
+ * Changesets never bumps its version on release — reading it would re-freeze the
+ * chips one release behind npm. Core is versioned in lockstep with every package,
+ * so this tracks exactly what is published.
+ *
  * Read with `node:fs` rather than `import`: the manifest sits outside docs/, and
  * Vite's serving allow-list rejects imports from outside the project root, which
  * would pass the build and fail `npm run dev`. Frontmatter and src modules run in
@@ -21,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const pkg = JSON.parse(
-  readFileSync(join(process.cwd(), '..', 'package.json'), 'utf8')
+  readFileSync(join(process.cwd(), '..', 'packages', 'core', 'package.json'), 'utf8')
 );
 
 // Fail with something that names the cause. Without this the build dies on a

@@ -10,6 +10,7 @@
  * order, and the flattened order across groups is what the pager and the
  * flow numbering (`01`–`12`) walk.
  */
+import { version } from './pkg';
 
 export type NavItem = {
   label: string;
@@ -53,7 +54,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Architecture', slug: 'reference/architecture', note: 'Monorepo map' },
       { label: 'The policy model', slug: 'reference/policy-model', note: 'Stage 03' },
-      { label: 'Roadmap', slug: 'reference/roadmap', note: 'rev 0.1.0' },
+      { label: 'Roadmap', slug: 'reference/roadmap', note: `rev ${version}` },
       { label: 'Changelog', slug: 'reference/changelog', note: 'Releases' },
     ],
   },
