@@ -347,6 +347,10 @@ html { scroll-padding-top: calc(97px + 20px); }
   }
 }
 
+/* Stamp cells are inline-flex, which drops the space around a <b> ("Flow <b>03</b> / 14"
+   renders "Flow03/ 14"); a small gap restores it. */
+.stamp > span { gap: .4em; }
+
 /* Mobile app bar: three tidy rows — brand / pill search / links (the theme
    toggle sits at the end of the links, as in TopBar.dc.html). */
 @media (max-width: 900px) {

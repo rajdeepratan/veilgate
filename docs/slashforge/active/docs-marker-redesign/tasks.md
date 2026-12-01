@@ -105,8 +105,8 @@ Produces: docs that describe the current design
 - [x] Step 5: commit `docs(site): describe the Marker + Material You design; add handoff reference`.
 
 ## Task 4: Visual pass
-- [ ] Step 1: `npm run dev`. If the Chrome extension is available, check home, `guides/pipeline`,
+- [x] Step 1: `npm run dev`. If the Chrome extension is available, check home, `guides/pipeline`,
   `reference/policy-model`, the search modal (⌘K) and a viewport under 900px, in light and dark.
-- [ ] Step 2: fix any overflow or contrast issues in `site.css` only, rebuild, and commit
+- [x] Step 2: fix any overflow or contrast issues in `site.css` only, rebuild, and commit
   `fix(site): marker redesign visual polish` if anything changed. If no browser is available,
   record "structural verification only" for the PR body.
