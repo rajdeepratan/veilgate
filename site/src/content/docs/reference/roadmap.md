@@ -5,12 +5,12 @@ description: What Veilgate ships today, and what is planned next — the MCP int
 
 ## Delivered
 
-A pnpm workspace monorepo of six packages, **113 tests**, all type-checking against real
+A pnpm workspace monorepo of six packages, **114 tests**, all type-checking against real
 dependency types.
 
 | Package | npm name | Tests |
 |---|---|---|
-| Core | `veilgate` | 48 |
+| Core | `veilgate` | 49 |
 | Policy | `veilgate-policy` | 19 |
 | HTTP proxy | `veilgate-proxy` | 10 |
 | Vercel AI SDK | `veilgate-ai-sdk` | 10 |

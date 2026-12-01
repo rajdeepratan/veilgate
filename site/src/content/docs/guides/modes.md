@@ -50,7 +50,7 @@ Tune the built-in adapter through `options.jev` (a `Partial<JevConfig>`):
 await redact(text, {
   mode: "live",
   jev: {
-    model: "jev-1.13.0",
+    model: "jev-latest",
     baseUrl: "https://api.typesafe.ai",
     maxTokensPerCall: 6000,
     inputPricePerMTok: 0.042,

@@ -25,9 +25,9 @@ Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
 
 **Shipped and released.**
 
-- **Published to npm** — all six packages at **v0.1.0** (public, with provenance): `veilgate` (48
+- **Published to npm** — all six packages at **v0.1.0** (public, with provenance): `veilgate` (49
   tests), `veilgate-policy` (19), `veilgate-proxy` (10), `veilgate-ai-sdk` (10), `veilgate-langchain`
-  (11), `veilgate-cli` (15) — **113 total**, green.
+  (11), `veilgate-cli` (15) — **114 total**, green.
 - **Git + GitHub** — `rajdeepratan/veilgate`, imported feature-by-feature; `delete_branch_on_merge`
   on; only `main` remains.
 - **Docs live** — the Astro datasheet site deploys to **https://rajdeepratan.com/veilgate** (its own

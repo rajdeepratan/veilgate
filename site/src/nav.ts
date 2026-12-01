@@ -39,7 +39,7 @@ export const NAV: NavGroup[] = [
     code: 'B',
     tap: true,
     items: [
-      { label: 'Core — veilgate', slug: 'packages/core', spineLabel: 'veilgate (core)', note: 'Stages 01–04', tests: 48 },
+      { label: 'Core — veilgate', slug: 'packages/core', spineLabel: 'veilgate (core)', note: 'Stages 01–04', tests: 49 },
       { label: 'Policy', slug: 'packages/policy', spineLabel: 'veilgate-policy', note: 'Taps stage 03', tests: 19 },
       { label: 'HTTP proxy', slug: 'packages/proxy', spineLabel: 'veilgate-proxy', note: 'Wraps stages 01–04', tests: 10 },
       { label: 'Vercel AI SDK', slug: 'packages/vercel', spineLabel: 'veilgate-ai-sdk', note: 'Vercel AI SDK', tests: 10 },

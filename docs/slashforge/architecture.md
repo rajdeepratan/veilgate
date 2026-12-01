@@ -16,7 +16,7 @@ out of every payload before it leaves the boundary, then re-hydrates the model's
 | Language / runtime | TypeScript, strict ESM, Node 22+ |
 | Monorepo | pnpm workspace (`packages/*`, `apps/*`) |
 | Build | tsup (per package) |
-| Test | vitest (113 tests across the workspace) |
+| Test | vitest (114 tests across the workspace) |
 | Lint | `tsc --noEmit` (no ESLint/Prettier) |
 | External dep | `@typesafe-ai/sdk` (the Jev model SDK) |
 | Docs site | Astro 7 in `site/` (not a workspace member) |

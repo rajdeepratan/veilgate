@@ -89,7 +89,7 @@ For building on the pipeline directly:
 
 ```ts title="defaults"
 {
-  model: "jev-1.13.0",
+  model: "jev-latest",
   baseUrl: "https://api.typesafe.ai",
   maxTokensPerCall: 6000,
   inputPricePerMTok: 0.042,

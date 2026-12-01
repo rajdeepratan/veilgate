@@ -6,7 +6,7 @@
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-e0531b">
   <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-1a1814">
   <img alt="TypeScript strict ESM" src="https://img.shields.io/badge/TypeScript-strict%20ESM-24508f">
-  <img alt="113 tests passing" src="https://img.shields.io/badge/tests-113%20passing-2e6b3c">
+  <img alt="114 tests passing" src="https://img.shields.io/badge/tests-114%20passing-2e6b3c">
   <img alt="mock-first" src="https://img.shields.io/badge/mode-mock--first-8a6100">
 </p>
 
@@ -133,11 +133,11 @@ When several rules fire for one span, the highest-priority action wins:
 
 A pnpm workspace monorepo. Every package is TypeScript (strict, ESM), targets
 Node 22+, builds with `tsup`, tests with `vitest`, and lints with `tsc --noEmit`.
-**113 tests** across the repo.
+**114 tests** across the repo.
 
 | Package | npm name | What it does | Tests |
 |---|---|---|---|
-| `packages/core` | `veilgate` | Chunker, regex fast-path, Jev adapter + mock, policy engine, vault, `redact()`/`rehydrate()` | 48 |
+| `packages/core` | `veilgate` | Chunker, regex fast-path, Jev adapter + mock, policy engine, vault, `redact()`/`rehydrate()` | 49 |
 | `packages/policy` | `veilgate-policy` | Compliance presets + declarative YAML/JSON policy loader | 19 |
 | `packages/middleware-proxy` | `veilgate-proxy` | Framework-agnostic gateway + dependency-free Node HTTP handler | 10 |
 | `packages/middleware-vercel` | `veilgate-ai-sdk` | Vercel AI SDK `LanguageModelV2Middleware` | 10 |
@@ -263,7 +263,7 @@ until stable, so round-trips are exact.
 
 ```ts
 {
-  model: "jev-1.13.0",
+  model: "jev-latest",
   baseUrl: "https://api.typesafe.ai",
   maxTokensPerCall: 6000,
   inputPricePerMTok: 0.042,
@@ -480,7 +480,7 @@ Each package carries its own `README.md`, `package.json`, `tsconfig.json`,
 ```bash
 pnpm install
 pnpm build       # tsup across all packages
-pnpm test        # vitest across all packages (113 tests)
+pnpm test        # vitest across all packages (114 tests)
 pnpm lint        # tsc --noEmit across all packages
 pnpm demo        # build + run examples/demo.mjs
 pnpm serve       # build + run examples/serve.mjs
@@ -504,7 +504,7 @@ This repo is set up for the **SlashForge** spec-driven workflow (the `.claude/` 
 
 ## Project status & honest limits
 
-- **Shipped and green:** all six packages, **113 tests** passing; the Astro docs site builds and serves.
+- **Shipped and green:** all six packages, **114 tests** passing; the Astro docs site builds and serves.
 - **Live Jev path verified** — the built-in adapter is type-checked against `@typesafe-ai/sdk` and covered by an integration test against the real API; mock mode stays the deterministic default.
 - **Presets are tunable defaults, not certified compliance.**
 - **Jev performance figures** (latency, throughput) are **TypeSafe's published numbers for the model**,
