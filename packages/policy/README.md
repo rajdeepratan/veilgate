@@ -9,7 +9,7 @@ Compliance **presets** (GDPR / HIPAA / SOC 2) and a declarative **YAML/JSON poli
 ## Install
 
 ```sh
-pnpm add veilgate veilgate-policy
+npm install veilgate veilgate-policy
 ```
 
 ## Presets

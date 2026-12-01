@@ -7,7 +7,7 @@ blocks each request, and re-hydrates the model's response.
 ## Install
 
 ```sh
-pnpm add veilgate veilgate-proxy
+npm install veilgate veilgate-proxy
 ```
 
 ## Gateway

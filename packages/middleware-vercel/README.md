@@ -7,7 +7,7 @@ for the caller. Wrap your model once; your call sites don't change.
 ## Install
 
 ```sh
-pnpm add ai veilgate veilgate-ai-sdk
+npm install ai veilgate veilgate-ai-sdk
 ```
 
 ## Use

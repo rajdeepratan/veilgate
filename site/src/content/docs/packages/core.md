@@ -97,6 +97,6 @@ For building on the pipeline directly:
 ```
 
 :::tip
-To change what gets redacted and how, pass a `policy`. See [The policy model](../../reference/policy-model)
-and the ready-made presets in [`veilgate-policy`](../policy).
+To change what gets redacted and how, pass a `policy`. See [The policy model](../reference/policy-model)
+and the ready-made presets in [`veilgate-policy`](./policy).
 :::

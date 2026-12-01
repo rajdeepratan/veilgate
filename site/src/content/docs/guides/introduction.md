@@ -48,7 +48,7 @@ Veilgate combines a **zero-latency local regex fast-path** for high-confidence s
   AI SDK and LangChain, and a CLI.
 
 :::tip[Next]
-Read [Install &amp; quickstart](../installation), then [The pipeline](../pipeline) to see how a
+Read [Install &amp; quickstart](./installation), then [The pipeline](./pipeline) to see how a
 payload is chunked, scored and routed.
 :::
 
