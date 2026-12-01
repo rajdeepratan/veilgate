@@ -6,7 +6,7 @@
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-e0531b">
   <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-1a1814">
   <img alt="TypeScript strict ESM" src="https://img.shields.io/badge/TypeScript-strict%20ESM-24508f">
-  <img alt="113 tests passing" src="https://img.shields.io/badge/tests-113%20passing-2e6b3c">
+  <img alt="114 tests passing" src="https://img.shields.io/badge/tests-114%20passing-2e6b3c">
   <img alt="mock-first" src="https://img.shields.io/badge/mode-mock--first-8a6100">
 </p>
 
@@ -133,11 +133,11 @@ When several rules fire for one span, the highest-priority action wins:
 
 A pnpm workspace monorepo. Every package is TypeScript (strict, ESM), targets
 Node 22+, builds with `tsup`, tests with `vitest`, and lints with `tsc --noEmit`.
-**113 tests** across the repo.
+**114 tests** across the repo.
 
 | Package | npm name | What it does | Tests |
 |---|---|---|---|
-| `packages/core` | `veilgate` | Chunker, regex fast-path, Jev adapter + mock, policy engine, vault, `redact()`/`rehydrate()` | 48 |
+| `packages/core` | `veilgate` | Chunker, regex fast-path, Jev adapter + mock, policy engine, vault, `redact()`/`rehydrate()` | 49 |
 | `packages/policy` | `veilgate-policy` | Compliance presets + declarative YAML/JSON policy loader | 19 |
 | `packages/middleware-proxy` | `veilgate-proxy` | Framework-agnostic gateway + dependency-free Node HTTP handler | 10 |
 | `packages/middleware-vercel` | `veilgate-ai-sdk` | Vercel AI SDK `LanguageModelV2Middleware` | 10 |
@@ -263,7 +263,7 @@ until stable, so round-trips are exact.
 
 ```ts
 {
-  model: "jev-1.13.0",
+  model: "jev-latest",
   baseUrl: "https://api.typesafe.ai",
   maxTokensPerCall: 6000,
   inputPricePerMTok: 0.042,
@@ -411,15 +411,15 @@ dataset, plus an estimated cost per 10k requests.
 | Determinism | Fully deterministic fixtures | Model-driven |
 | Use for | CI, local dev, demos, tests | Production |
 
-**Which to use:** mock for dev, tests and CI. For **production**, inject your own verified Jev client
-(you build and authenticate it; Veilgate just calls it). Letting Veilgate build the client from your
-`TYPESAFE_API_KEY` is the quickest way to try live mode, but that built-in path is still unverified
-against the real SDK — see the honest limit below.
+**Which to use:** mock for dev, tests and CI. For **production**, switch to live mode — let Veilgate
+build the client from `TYPESAFE_API_KEY`, or inject your own. The built-in path is verified against
+the real `@typesafe-ai/sdk` by an integration test; inject your own client when you want full control
+over how the SDK client is constructed and authenticated.
 
 ```ts
 await redact(text, { mode: "live" });                      // Veilgate builds the client; reads TYPESAFE_API_KEY
 await redact(text, { mode: "live", jev: { apiKey } });     // …with the key passed explicitly instead
-await redact(text, { mode: "live", client: myJevClient }); // …or inject your own client (recommended for prod)
+await redact(text, { mode: "live", client: myJevClient }); // …or inject your own client (full control)
 ```
 
 **Supplying the key** — only when Veilgate builds the client (an injected client carries its own, and
@@ -431,11 +431,6 @@ mock mode needs none). Never hardcode it; set `TYPESAFE_API_KEY` in the environm
 The regex fast-path runs **before** Jev in both modes, and live mode sends Jev only
 the **post-regex** payload — a regex-stripped secret is never leaked into Jev's
 ambient state (covered by a regression test, `packages/core/test/redact.test.ts`).
-
-> **Honest limit:** the built-in live adapter wrapper around `@typesafe-ai/sdk` is **not
-> integration-tested** and is known to mismatch the real SDK. Mock mode and an injected `client`
-> are fully exercised; for production today, **inject a verified client** via `options.client`.
-> See the [roadmap](#roadmap).
 
 ## Documentation
 
@@ -480,7 +475,7 @@ Each package carries its own `README.md`, `package.json`, `tsconfig.json`,
 ```bash
 pnpm install
 pnpm build       # tsup across all packages
-pnpm test        # vitest across all packages (113 tests)
+pnpm test        # vitest across all packages (114 tests)
 pnpm lint        # tsc --noEmit across all packages
 pnpm demo        # build + run examples/demo.mjs
 pnpm serve       # build + run examples/serve.mjs
@@ -488,6 +483,21 @@ pnpm serve       # build + run examples/serve.mjs
 
 Requires **Node 22+** and **pnpm**. The workspace globs `packages/*` and `apps/*`. The docs site in
 `site/` is standalone (uses `npm`, not the workspace).
+
+### Verifying the live Jev path
+
+`pnpm test` runs fully hermetically — mock mode plus a mocked `@typesafe-ai/sdk` contract test, with no
+key and no network, so it covers the live adapter's request/answer mapping in CI. The built-in live
+path is additionally covered by a **key-gated integration test** that calls the real Jev API. It is
+skipped unless `TYPESAFE_API_KEY` is set (so CI and ordinary `pnpm test` stay hermetic):
+
+```bash
+TYPESAFE_API_KEY=<funded-key> pnpm --filter veilgate test:integration
+```
+
+It asserts the behaviour end to end against the live model — a secret is blocked or redacted, PII
+drives a non-`ALLOW` action and re-hydrates exactly, and benign text passes through untouched — not
+merely that the call returned. A **funded** key is required (the run spends credits).
 
 ## Contributing
 
@@ -504,8 +514,8 @@ This repo is set up for the **SlashForge** spec-driven workflow (the `.claude/` 
 
 ## Project status & honest limits
 
-- **Shipped and green:** all six packages, **113 tests** passing; the Astro docs site builds and serves.
-- **Live Jev path is unverified** — only mock mode and an injected client are tested (see above).
+- **Shipped and green:** all six packages, **114 tests** passing; the Astro docs site builds and serves.
+- **Live Jev path verified** — the built-in adapter is type-checked against `@typesafe-ai/sdk` and covered by an integration test against the real API; mock mode stays the deterministic default.
 - **Presets are tunable defaults, not certified compliance.**
 - **Jev performance figures** (latency, throughput) are **TypeSafe's published numbers for the model**,
   not benchmarks of this library.
@@ -514,15 +524,13 @@ This repo is set up for the **SlashForge** spec-driven workflow (the `.claude/` 
 ## Roadmap
 
 Delivered: core engine, policy presets + loader, HTTP proxy, Vercel AI SDK and
-LangChain middlewares, CLI + benchmark, docs site, git repository.
+LangChain middlewares, CLI + benchmark, docs site, npm release, and a verified live-mode adapter.
 
 Not yet built (from the original monorepo plan):
 
 - **MCP interceptor** middleware (`middleware-mcp`) — tool-call parameter redaction
 - **Redis-backed vault** — durable/shared re-hydration across processes
 - **Python port** — `veilgate` on PyPI
-- **Live-mode adapter** — verify/rewrite the `@typesafe-ai/sdk` wrapper against the
-  real SDK types and add a contract test (mock mode is complete today)
 
 ## License
 

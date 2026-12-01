@@ -6,7 +6,7 @@ your own labeled data so you can tune thresholds before enabling blocking modes.
 ## Install
 
 ```sh
-pnpm add -g veilgate-cli   # or: npx veilgate-cli ...
+npm install -g veilgate-cli   # or: npx veilgate-cli ...
 ```
 
 ## Redact

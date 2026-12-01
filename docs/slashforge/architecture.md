@@ -16,7 +16,7 @@ out of every payload before it leaves the boundary, then re-hydrates the model's
 | Language / runtime | TypeScript, strict ESM, Node 22+ |
 | Monorepo | pnpm workspace (`packages/*`, `apps/*`) |
 | Build | tsup (per package) |
-| Test | vitest (113 tests across the workspace) |
+| Test | vitest (114 tests across the workspace) |
 | Lint | `tsc --noEmit` (no ESLint/Prettier) |
 | External dep | `@typesafe-ai/sdk` (the Jev model SDK) |
 | Docs site | Astro 7 in `site/` (not a workspace member) |
@@ -61,6 +61,5 @@ docs/slashforge/           this spec home
 
 ## Known gaps / roadmap
 
-- Live Jev path is not integration-tested (see constitution §10); rewrite `createLiveClient` with a
-  contract test. Not yet built: MCP middleware adapter, Redis-backed vault, Python port. No git repo
-  yet (scaffolded as plain files).
+- Not yet built: MCP middleware adapter, Redis-backed vault, Python port. (The live Jev path is now
+  integration-tested against the real SDK — see constitution §10.)

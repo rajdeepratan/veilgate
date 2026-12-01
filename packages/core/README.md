@@ -11,7 +11,7 @@ decisions/flags for your gateway/middleware to act on.
 ## Install
 
 ```sh
-pnpm add veilgate
+npm install veilgate
 ```
 
 ## Usage

@@ -5,7 +5,8 @@ import { batchSpans } from "./tokens.js";
 
 /** Pinned, overridable defaults. Model id and price are config, never hardcoded constants. */
 export const DEFAULT_JEV_CONFIG: JevConfig = {
-  model: "jev-1.13.0",
+  // The SDK's always-valid default; pin a specific version via `jev: { model }` for reproducibility.
+  model: "jev-latest",
   // The @typesafe-ai/sdk client takes the API root and appends its own endpoint path.
   baseUrl: "https://api.typesafe.ai",
   maxTokensPerCall: 6000,

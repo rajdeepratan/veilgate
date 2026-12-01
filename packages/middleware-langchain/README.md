@@ -7,7 +7,7 @@ Composable in LCEL chains — wrap your model once.
 ## Install
 
 ```sh
-pnpm add @langchain/core veilgate veilgate-langchain
+npm install @langchain/core veilgate veilgate-langchain
 ```
 
 ## Use

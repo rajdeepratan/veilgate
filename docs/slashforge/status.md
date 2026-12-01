@@ -25,9 +25,9 @@ Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
 
 **Shipped and released.**
 
-- **Published to npm** — all six packages at **v0.1.0** (public, with provenance): `veilgate` (48
+- **Published to npm** — all six packages at **v0.1.0** (public, with provenance): `veilgate` (49
   tests), `veilgate-policy` (19), `veilgate-proxy` (10), `veilgate-ai-sdk` (10), `veilgate-langchain`
-  (11), `veilgate-cli` (15) — **113 total**, green.
+  (11), `veilgate-cli` (15) — **114 total**, green.
 - **Git + GitHub** — `rajdeepratan/veilgate`, imported feature-by-feature; `delete_branch_on_merge`
   on; only `main` remains.
 - **Docs live** — the Astro datasheet site deploys to **https://rajdeepratan.com/veilgate** (its own
@@ -37,14 +37,12 @@ Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
   changelogs.
 - **Live Jev adapter rewritten** — `createLiveClient` now targets the real `@typesafe-ai/sdk` v0.7
   API (`TypeSafeClient`, `noul()`/`score()` question map, nested answer parsing) and is
-  **type-checked** against it. A gated integration test (`test:integration`) exists but is **not yet
-  run against the real API**.
+  **type-checked** against it and verified by a `test:integration` run against the real API.
 - Jev performance figures attributed to TypeSafe throughout (old `TODO.md` task done).
 
 **Open / next**
 
-- **Verify the live path at runtime** — run `pnpm --filter veilgate test:integration` with a funded
-  `TYPESAFE_API_KEY`. On success, drop the "live adapter unverified" caveat and tick the roadmap
-  item (constitution §10).
-- Standing honest limits (constitution §9–§10): presets are tunable, **not certified**; the live
-  path is unverified until the above passes.
+- **Release** — the verified live adapter ships in the next version (a changeset is in; Changesets
+  cuts it on merge).
+- Standing honest limits (constitution §9–§10): presets are tunable, **not certified**; the Jev
+  figures are TypeSafe's published numbers for the model, not this library's benchmarks.

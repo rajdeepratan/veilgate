@@ -35,7 +35,7 @@ This is **mock mode** — deterministic, no network, no API key.
 :::note[Going to production?]
 Switching to live mode calls the real Jev API and needs a key. Copy `.env.example` → `.env` and
 set `TYPESAFE_API_KEY`, or set it in your host's secret store — see
-[Mock vs. live mode → Supplying the API key](../modes#supplying-the-api-key) for the full procedure.
+[Mock vs. live mode → Supplying the API key](./modes#supplying-the-api-key) for the full procedure.
 :::
 
 ## The shape is preserved
@@ -81,6 +81,6 @@ against each package's built `dist/`. In a real app you import by package name i
 
 ## Next steps
 
-- [The pipeline](../pipeline) — how a payload becomes a routed decision
-- [Mock vs. live mode](../modes) — switching on a real Jev key
-- [Core — `veilgate`](../../packages/core) — the full `redact()` API
+- [The pipeline](./pipeline) — how a payload becomes a routed decision
+- [Mock vs. live mode](./modes) — switching on a real Jev key
+- [Core — `veilgate`](../packages/core) — the full `redact()` API

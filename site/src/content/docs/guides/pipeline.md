@@ -35,7 +35,7 @@ returns a calibrated `DetectorResult` (each value in `[0,1]`) per span.
 
 ## Stage 3 — the policy engine
 
-Each span's detector values are compared against the active [policy](../../reference/policy-model).
+Each span's detector values are compared against the active [policy](../reference/policy-model).
 When several rules fire for one span, the **highest-priority action wins**:
 
 ```

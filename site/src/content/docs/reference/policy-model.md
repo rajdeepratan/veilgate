@@ -77,6 +77,6 @@ A span that trips both the secrets rule and the PII rule is **blocked** — the 
 action wins.
 
 :::tip
-You rarely write policies by hand: start from a [preset](../../packages/policy) and override only
+You rarely write policies by hand: start from a [preset](../packages/policy) and override only
 what you need with `extends` in a YAML/JSON policy.
 :::

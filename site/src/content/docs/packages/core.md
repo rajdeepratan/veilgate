@@ -89,7 +89,7 @@ For building on the pipeline directly:
 
 ```ts title="defaults"
 {
-  model: "jev-1.13.0",
+  model: "jev-latest",
   baseUrl: "https://api.typesafe.ai",
   maxTokensPerCall: 6000,
   inputPricePerMTok: 0.042,
@@ -97,6 +97,6 @@ For building on the pipeline directly:
 ```
 
 :::tip
-To change what gets redacted and how, pass a `policy`. See [The policy model](../../reference/policy-model)
-and the ready-made presets in [`veilgate-policy`](../policy).
+To change what gets redacted and how, pass a `policy`. See [The policy model](../reference/policy-model)
+and the ready-made presets in [`veilgate-policy`](./policy).
 :::

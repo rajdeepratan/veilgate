@@ -80,6 +80,6 @@ Both `loadPolicy` and `definePolicy` validate, so a malformed rule fails fast ra
 redaction time.
 
 :::note
-A policy is a named list of rules; see [The policy model](../../reference/policy-model) for the
+A policy is a named list of rules; see [The policy model](../reference/policy-model) for the
 rule shape, operators, and how overlapping rules resolve by action priority.
 :::

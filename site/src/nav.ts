@@ -10,6 +10,7 @@
  * order, and the flattened order across groups is what the pager and the
  * flow numbering (`01`–`12`) walk.
  */
+import { version } from './pkg';
 
 export type NavItem = {
   label: string;
@@ -39,7 +40,7 @@ export const NAV: NavGroup[] = [
     code: 'B',
     tap: true,
     items: [
-      { label: 'Core — veilgate', slug: 'packages/core', spineLabel: 'veilgate (core)', note: 'Stages 01–04', tests: 48 },
+      { label: 'Core — veilgate', slug: 'packages/core', spineLabel: 'veilgate (core)', note: 'Stages 01–04', tests: 49 },
       { label: 'Policy', slug: 'packages/policy', spineLabel: 'veilgate-policy', note: 'Taps stage 03', tests: 19 },
       { label: 'HTTP proxy', slug: 'packages/proxy', spineLabel: 'veilgate-proxy', note: 'Wraps stages 01–04', tests: 10 },
       { label: 'Vercel AI SDK', slug: 'packages/vercel', spineLabel: 'veilgate-ai-sdk', note: 'Vercel AI SDK', tests: 10 },
@@ -53,7 +54,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: 'Architecture', slug: 'reference/architecture', note: 'Monorepo map' },
       { label: 'The policy model', slug: 'reference/policy-model', note: 'Stage 03' },
-      { label: 'Roadmap', slug: 'reference/roadmap', note: 'rev 0.1.0' },
+      { label: 'Roadmap', slug: 'reference/roadmap', note: `rev ${version}` },
       { label: 'Changelog', slug: 'reference/changelog', note: 'Releases' },
     ],
   },
