@@ -6,7 +6,8 @@ import { batchSpans } from "./tokens.js";
 /** Pinned, overridable defaults. Model id and price are config, never hardcoded constants. */
 export const DEFAULT_JEV_CONFIG: JevConfig = {
   model: "jev-1.13.0",
-  baseUrl: "https://api.typesafe.ai/v1/systemone",
+  // The @typesafe-ai/sdk client takes the API root and appends its own endpoint path.
+  baseUrl: "https://api.typesafe.ai",
   maxTokensPerCall: 6000,
   inputPricePerMTok: 0.042,
 };
@@ -143,41 +144,57 @@ function failClosed(): DetectorResult {
 }
 
 /**
- * Built-in live client wrapping `@typesafe-ai/sdk`. The SDK is imported dynamically (and typed
- * loosely) so mock mode never loads it and the build never couples to its exact types.
- *
- * NOTE: this maps the adapter's typed questions onto the SDK's `systemOne` + `noul`/`score`
- * helpers on a best-effort basis against @typesafe-ai/sdk ^0.7. Verify the request/response
- * shape against the installed SDK before relying on live mode; the mock path is the tested
- * contract, and callers wanting guaranteed live behaviour can inject their own `JevClient`.
+ * Ordered rubric for the `sensitivity_severity` score question. The SDK's `score()` requires at
+ * least two descriptions; the returned expected score (0..N-1) is normalised back to `[0, 1]`.
+ */
+const SENSITIVITY_RUBRIC = [
+  "not sensitive — ordinary, non-identifying text",
+  "moderately sensitive — contextual or borderline",
+  "highly sensitive — clearly private, regulated, or secret",
+] as const;
+
+const clamp01 = (n: number): number => (Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0.5);
+
+/**
+ * Built-in live client wrapping `@typesafe-ai/sdk` (v0.7). The SDK is imported dynamically so mock
+ * mode never loads it. Veilgate's internal per-span questions (keyed `<spanId>::<detector>`) are
+ * mapped onto the SDK's `systemOne` question map — `noul()` for the boolean detectors, `score()`
+ * with a rubric for `sensitivity_severity` — and each answer is projected back to a probability in
+ * `[0, 1]`. An unexpected answer shape or a missing key defaults to `0.5` (cautious, never a silent
+ * low). A thrown error propagates to `evaluateSpans`, which fails the whole batch closed.
  */
 async function createLiveClient(config: JevConfig): Promise<JevClient> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const sdk: any = await import("@typesafe-ai/sdk");
+  const sdk = await import("@typesafe-ai/sdk");
   const apiKey = config.apiKey ?? process.env.TYPESAFE_API_KEY;
-  const Ctor = sdk.TypeSafe ?? sdk.default ?? sdk.Client;
-  const client = new Ctor({ apiKey, baseURL: config.baseUrl });
+  const client = new sdk.TypeSafeClient({ apiKey, baseURL: config.baseUrl });
 
   return {
     async systemOne(req: JevRequest): Promise<JevResponse> {
-      const questions = req.questions.map((q) =>
-        q.kind === "noul" ? sdk.noul(q.key, q.prompt) : sdk.score(q.key, q.prompt),
-      );
-      const res = await client.systemOne({ model: req.model, state: req.state, questions });
-      const answers: Record<string, number> = {};
-      const bag = res?.answers ?? res?.results ?? res ?? {};
+      const questions: Record<string, ReturnType<typeof sdk.noul> | ReturnType<typeof sdk.score>> =
+        {};
       for (const q of req.questions) {
-        const entry = bag[q.key];
-        answers[q.key] =
-          typeof entry === "number"
-            ? entry
-            : typeof entry?.probability === "number"
-              ? entry.probability
-              : typeof entry?.value === "number"
-                ? entry.value
-                : BASELINE_PROBABILITY;
+        questions[q.key] =
+          q.kind === "noul" ? sdk.noul(q.prompt) : sdk.score(q.prompt, SENSITIVITY_RUBRIC);
       }
-      return { answers };
+
+      const { answers } = await client.systemOne({
+        model: req.model,
+        state: req.state,
+        questions,
+      });
+
+      const out: Record<string, number> = {};
+      for (const q of req.questions) {
+        const answer = answers[q.key];
+        if (q.kind === "noul" && answer?.type === "noul") {
+          out[q.key] = clamp01(answer.noul);
+        } else if (q.kind === "score" && answer?.type === "score") {
+          out[q.key] = clamp01(answer.score / (SENSITIVITY_RUBRIC.length - 1));
+        } else {
+          out[q.key] = 0.5;
+        }
+      }
+      return { answers: out };
     },
   };
 }
