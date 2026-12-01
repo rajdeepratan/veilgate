@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Veilgate: home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veilgate-mk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+.lamp{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--md-outline)}
+.feat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-family:"Mona Sans",sans-serif;font-size:15px;line-height:1.45}
+.feat li{position:relative;padding-left:18px}
+.feat li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:3px;border-radius:2px;background:var(--mk-garnet);transform:rotate(-8deg)}
+.pin{display:flex;align-items:center;gap:0}
+.pin::before{content:"";width:22px;height:2px;border-radius:1px;background:var(--md-outline-variant);margin-left:-35px;margin-right:13px}
+@media (max-width:900px){
+.schem{grid-template-columns:1fr !important}
+.schem .wire{display:none}
+.pin::before{display:none}
+.hero-h1{font-size:46px !important}
+}
+</style>
+</helmet>
+<div class="vg {{theme}}" style="min-height: 100vh">
+<dc-import name="TopBar" theme="{{theme}}" hint-size="100%,104px"></dc-import>
+
+<section style="max-width: 1376px; margin: 0 auto; padding: 0 32px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: 0 56px; padding: 44px 0 40px">
+<div>
+<div class="stamp" style="margin-bottom: 30px"><span>Data sheet</span><span><b>VG</b> 0.1.0</span><span>Open source · MIT</span></div>
+<h1 class="display hero-h1" style="font-size: 54px; line-height: 1.04; font-weight: 600; margin: 0 0 26px; letter-spacing: -0.05em; text-wrap: balance">The model only ever sees <span class="hl">placeholders.</span></h1>
+<p class="lede" style="font-size: 21px; margin-bottom: 30px">Veilgate sits between your app and a cloud model. It strips PII and secrets from every payload before it leaves your boundary, then re-hydrates the reply so your users still see the real values.</p>
+<div class="listing" style="display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; max-width: 470px; margin-bottom: 18px">
+<code class="mono" style="font-size: 15px"><span class="t-brand">$</span> npm install veilgate</code>
+<button type="button" class="btn" style="margin-left: auto; height: 38px; padding: 0 12px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; border-color: var(--hairline)">Copy</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a class="btn btn-primary" href="/Install.dc.html">Start the quickstart →</a>
+<a class="btn" href="/Pipeline.dc.html">Read the signal path</a>
+</div>
+</div>
+
+<div style="border-left: 1px solid var(--hairline); padding-left: 36px; display: flex; flex-direction: column">
+<div style="display: flex; flex-direction: column">
+<div style="border-radius: 16px; background: var(--md-surface-container); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span class="label">Your app sends</span>
+<span class="mono" style="font-size: 15.5px">email Alice Johnson, ssn 123-45-6789</span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding-left: 22px; height: 46px">
+<span style="width: 1px; align-self: stretch; background: var(--text)"></span>
+<span class="mono" style="font-size: 12px; color: var(--muted)">01 regex → 02 Jev → 03 policy → 04 vault</span>
+</div>
+<div style="border-radius: 16px; background: var(--bar); color: var(--on-bar); padding: 16px 18px; display: flex; flex-direction: column; gap: 8px">
+<span class="label" style="color: var(--on-bar); opacity: 0.75">The model sees</span>
+<span class="mono" style="font-size: 15px">email <span style="background: var(--md-inverse-primary); color: var(--md-on-surface); padding: 1px 8px; border-radius: 6px">[REDACTED_PII_1]</span></span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding-left: 22px; height: 46px">
+<span style="width: 1px; align-self: stretch; background: var(--text)"></span>
+<span class="mono" style="font-size: 12px; color: var(--muted)">05 re-hydrate the reply</span>
+</div>
+<div style="border-radius: 16px; background: var(--md-surface-container); padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<span class="label">Your user gets</span>
+<span class="mono" style="font-size: 15.5px">email Alice Johnson, ssn 123-45-6789</span>
+</div>
+</div>
+<p class="fig" style="margin: 12px 0 0"><b>Fig. 1</b> One request, three views. The name and SSN never cross the boundary.</p>
+<div style="display: flex; align-items: flex-start; gap: 6px; margin: 10px 0 0 auto"><svg width="60" height="44" viewBox="0 0 70 50" aria-hidden="true"><path d="M66 40 Q40 44 22 24 Q14 14 8 6" fill="none" stroke="var(--mk-ink)" stroke-width="2.5" stroke-linecap="round"></path><path d="M3 14 L8 5 L17 9" fill="none" stroke="var(--mk-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="hand" style="font-size: 20px; line-height: 1.2; transform: rotate(-2deg); max-width: 250px; margin-top: 18px">never leaves your server. Alice stays home.</span></div>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 28px 56px; padding: 18px 0 0; border-top: 1px solid var(--rule)">
+<div>
+<p class="label" style="margin: 0 0 14px; color: var(--text)">Features</p>
+<ul class="feat">
+<li>Local regex fast-path for AWS, GCP, Azure, JWT, SSN and Luhn-valid cards, at zero cost</li>
+<li>One calibrated Jev pass across five detectors</li>
+<li>Priority-ordered policy: block, redact, reroute, allow</li>
+<li>Reversible vault with typed placeholders</li>
+<li>Fail-closed on Jev errors, missing handlers and streams</li>
+<li>Mock mode: deterministic, no network, no API key</li>
+</ul>
+</div>
+<div>
+<p class="label" style="margin: 0 0 14px; color: var(--text)">Applications</p>
+<ul class="feat">
+<li>Support assistants that handle customer records</li>
+<li>Log analysis and RAG ingestion</li>
+<li>Agents calling frontier models</li>
+<li>Gateways under GDPR, HIPAA, SOC 2 and IP-preservation policy</li>
+</ul>
+<p class="label" style="margin: 26px 0 12px; color: var(--text)">Outcomes</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span class="chip allow">Allow</span><span class="chip redact">Redact</span><span class="chip reroute">Reroute</span><span class="chip block">Block</span></div>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1376px; margin: 72px auto 0; padding: 0 32px">
+<div class="sec-h"><span class="n">2</span><h2>Signal path</h2><a class="aside" href="/Pipeline.dc.html">Full description in 03 →</a></div>
+<div class="schem" style="position: relative; display: grid; grid-template-columns: 112px repeat(4, minmax(0, 1fr)) 196px; gap: 26px; align-items: start">
+<div class="wire" style="top: 15px" aria-hidden="true"><span class="packet"></span></div>
+<div class="blk"><div class="blk-h"><span>IN</span></div><div class="blk-b"><span class="blk-t">Payload</span><span class="mono" style="font-size: 12px; color: var(--muted)">text | JSON | chat[]</span></div></div>
+<div class="blk"><div class="blk-h"><b>01</b><i class="lamp stagelit" style="--d: .95s"></i></div><div class="blk-b"><span class="blk-t">Chunk + regex fast-path</span><span class="blk-d">AWS, GCP, Azure, JWT, SSN and Luhn cards matched locally, before any network call.</span></div></div>
+<div class="blk"><div class="blk-h"><b>02</b><i class="lamp stagelit" style="--d: 1.9s"></i></div><div class="blk-b"><span class="blk-t">Jev evaluation</span><span class="blk-d">Remaining spans batched into one <span class="ic">systemOne()</span> call. Calibrated P ∈ [0,1] per detector.</span></div></div>
+<div class="blk"><div class="blk-h"><b>03</b><i class="lamp stagelit" style="--d: 2.85s"></i></div><div class="blk-b"><span class="blk-t">Policy engine</span><span class="blk-d">BLOCK &gt; REDACT_AND_FORWARD &gt; REROUTE_LOCAL &gt; ALLOW. Highest action wins.</span></div></div>
+<div class="blk"><div class="blk-h"><b>04</b><i class="lamp stagelit" style="--d: 3.8s"></i></div><div class="blk-b"><span class="blk-t">Execute + vault</span><span class="blk-d">Redactions stored as placeholder → original, reversibly.</span></div></div>
+<div class="blk"><div class="blk-h"><span>OUT</span></div><div class="blk-b" style="gap: 9px; padding-left: 22px"><span class="pin"><span class="chip allow">Allow</span></span><span class="pin"><span class="chip redact">Redact</span></span><span class="pin"><span class="chip reroute">Reroute</span></span><span class="pin"><span class="chip block">Block</span></span></div></div>
+</div>
+<div style="display: flex; align-items: center; gap: 14px; margin-top: 22px">
+<span class="mono" style="font-size: 12px; color: var(--brand-text)">05</span>
+<span style="flex: 1; height: 0; border-top: 1px dashed var(--text)"></span>
+<span class="ui" style="font-size: 14.5px"><b>Re-hydrate.</b> The reply is restored on the way back; the cloud only saw placeholders.</span>
+</div>
+<p class="fig" style="margin-top: 14px"><b>Fig. 2</b> Signal path of a <span class="ic">redact()</span> call. The marker runs left to right; each stage lamp lights as it passes.</p>
+</section>
+
+<section style="max-width: 1376px; margin: 64px auto 0; padding: 0 32px">
+<div class="sec-h"><span class="n">3</span><h2>Two outcomes, as logged by <span class="mono" style="font-size: 24px; font-weight: 500">pnpm serve</span></h2></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: 28px">
+<div>
+<div class="listing"><pre><span class="t-brand">$</span> curl -X POST localhost:8787
+<span class="dim">&gt; "email Alice Johnson, ssn 123-45-6789"</span>
+
+<span class="lbl">STAGE 1 · REGEX</span>ssn 123-45-6789 → <span class="ph">[REDACTED_SSN_1]</span>
+<span class="lbl"></span><span class="dim">local, zero cost</span>
+<span class="lbl">STAGE 2 · JEV</span>direct_pii P=0.96 → <span class="t-redact">REDACT_AND_FORWARD</span>
+<span class="lbl t-redact">SENT TO CLOUD</span>email <span class="ph">[REDACTED_PII_1]</span>
+<span class="lbl t-allow">REPLY</span>original values re-hydrated for the user</pre></div>
+<p class="fig" style="margin-top: 10px; display: flex; gap: 10px; align-items: center"><span class="chip redact">Redact</span><span><b>Fig. 3</b> Trace A, redacting PII.</span></p>
+</div>
+<div>
+<div class="listing"><pre><span class="t-brand">$</span> curl -X POST localhost:8787
+<span class="dim">&gt; "the admin password is hunter2"</span>
+
+<span class="lbl">STAGE 2 · JEV</span>credentials_or_secrets P=0.98
+<span class="lbl t-block">POLICY · BLOCK</span>HTTP 403, refused to forward
+<span class="lbl t-block">RESULT</span>the model was never called
+<span class="lbl"></span>
+<span class="lbl"></span></pre></div>
+<p class="fig" style="margin-top: 10px; display: flex; gap: 10px; align-items: center"><span class="chip block">Block</span><span><b>Fig. 4</b> Trace B, blocking a secret.</span></p>
+</div>
+</div>
+</section>
+
+<section style="max-width: 1376px; margin: 56px auto 0; padding: 0 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(560px, 100%), 1fr)); gap: 0 56px">
+<div>
+<div class="sec-h"><span class="n">4</span><h2>Specifications</h2></div>
+<div class="tbl"><table>
+<thead><tr><th>Parameter</th><th>Value</th><th>Conditions</th></tr></thead>
+<tbody>
+<tr><td>Latency</td><td><strong>70–200ms</strong></td><td>20+ checks, one parallel pass</td></tr>
+<tr><td>Calibration</td><td><strong>P ∈ [0,1]</strong></td><td>per detector, asymmetric thresholds</td></tr>
+<tr><td>Structure</td><td><strong>No schema drift</strong></td><td>structured outputs only</td></tr>
+<tr><td>Cost</td><td><strong>$0.042 / MTok</strong></td><td>input; no generation cost</td></tr>
+<tr><td>Fast-path cost</td><td><strong>0</strong></td><td>stage 01, local regex</td></tr>
+<tr><td>Runtime</td><td><strong>Node 22+</strong></td><td>TypeScript, strict ESM</td></tr>
+</tbody></table></div>
+<p class="fig" style="margin-top: -12px">Jev is TypeSafe AI's calibrated System One model, called via <span class="ic">@typesafe-ai/sdk</span>. Veilgate is the firewall around it.</p>
+</div>
+<div>
+<div class="sec-h"><span class="n">5</span><h2>Ordering information</h2></div>
+<div class="tbl"><table>
+<thead><tr><th>Package</th><th>Function</th><th>Sect.</th><th>Tests</th></tr></thead>
+<tbody>
+<tr><td><a href="/Core.dc.html"><code>veilgate</code></a></td><td>Core engine, redact() and rehydrate()</td><td>05</td><td>48</td></tr>
+<tr><td><a href="/Policy.dc.html"><code>veilgate-policy</code></a></td><td>Presets and YAML/JSON loader</td><td>06</td><td>19</td></tr>
+<tr><td><a href="/Proxy.dc.html"><code>veilgate-proxy</code></a></td><td>Fail-closed HTTP gateway</td><td>07</td><td>10</td></tr>
+<tr><td><a href="/AiSdk.dc.html"><code>veilgate-ai-sdk</code></a></td><td>Vercel AI SDK middleware</td><td>08</td><td>10</td></tr>
+<tr><td><a href="/LangChain.dc.html"><code>veilgate-langchain</code></a></td><td>LangChain Runnable</td><td>09</td><td>11</td></tr>
+<tr><td><a href="/Cli.dc.html"><code>veilgate-cli</code></a></td><td>redact and bench commands</td><td>10</td><td>15</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section style="max-width: 1376px; margin: 64px auto 0; padding: 0 32px">
+<div style="border-top: 1px solid var(--rule); padding-top: 34px; display: flex; flex-wrap: wrap; gap: 24px 56px; align-items: flex-end">
+<blockquote class="display" style="flex: 999 1 560px; margin: 0; font-size: 38px; line-height: 1.12; font-weight: 600; letter-spacing: -0.05em; text-wrap: balance">Sensitive data should never cross your boundary <span style="background: var(--bar); color: var(--bar)">by accident</span>. Make redaction the default.</blockquote>
+<div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<span class="label">Design principle</span>
+<a class="btn btn-primary" href="/Introduction.dc.html">Read the introduction →</a>
+</div>
+</div>
+<p class="fig" style="margin-top: 12px">The bar covers "by accident". It is the one thing Veilgate exists to remove.</p>
+</section>
+
+<div style="max-width: 1376px; margin: 24px auto 0; padding: 0 32px">
+<dc-import name="DocFooter" theme="{{theme}}" pager="{{ false }}" hint-size="100%,80px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":3100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

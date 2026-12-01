@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>veilgate core · Veilgate docs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veilgate-mk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="vg {{theme}}" id="top" style="min-height: 100vh">
+<dc-import name="TopBar" theme="{{theme}}" hint-size="100%,104px"></dc-import>
+<div class="shell">
+<aside class="shell-spine"><dc-import name="Spine" theme="{{theme}}" active="core" hint-size="224px,1000px"></dc-import></aside>
+<div class="sheet">
+<main class="shell-main">
+<article class="prose" style="--docno: '05'">
+<div class="stamp"><span>Flow <b>05</b> / 12</span><span>Packages</span><span>Stages 01–05</span><span>48 tests</span></div>
+<h1>veilgate <span style="color: var(--muted); font-weight: 500">core</span></h1>
+<p class="lede">The core engine: chunker, regex fast-path, Jev adapter and mock, priority-ordered policy engine, reversible vault, and the <code>redact()</code> / <code>rehydrate()</code> entry points.</p>
+<div class="code"><div class="code-head">terminal<button type="button" class="copy">Copy</button></div><pre>npm install veilgate</pre></div>
+
+<h2 id="s1">redact(payload, options?)</h2>
+<div class="code"><div class="code-head">types.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">type</span> Payload = string | Record&lt;string, unknown&gt; | ChatMessage[];
+
+<span class="k">interface</span> RedactOptions {
+  policy?: Policy;                       <span class="c">// default: DEFAULT_POLICY ("balanced")</span>
+  mode?: <span class="s">"mock"</span> | <span class="s">"live"</span>;                <span class="c">// default: "mock"</span>
+  format?: <span class="s">"text"</span> | <span class="s">"json"</span> | <span class="s">"chat"</span>;     <span class="c">// default: inferred from the payload</span>
+  jev?: Partial&lt;JevConfig&gt;;              <span class="c">// model, baseUrl, apiKey, budgets, pricing</span>
+  client?: JevClient;                    <span class="c">// inject a live client or a test double</span>
+}</pre></div>
+<p>Returns a <code>Promise&lt;RedactResult&gt;</code>:</p>
+<div class="code"><div class="code-head">types.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">interface</span> RedactResult {
+  output: Payload;        <span class="c">// same shape as the input, redactable spans replaced</span>
+  decisions: Decision[];  <span class="c">// every decision, in pipeline order (regex first, then Jev)</span>
+  vault: Vault;           <span class="c">// reversible placeholder → original map</span>
+  blocked: boolean;       <span class="c">// true if any span produced a BLOCK: do not forward</span>
+  stats: RedactStats;     <span class="c">// spans, regexRedactions, jevSpans, jevCalls, actions{}</span>
+}</pre></div>
+<div class="code"><div class="code-head">example.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">import</span> { redact } <span class="k">from</span> <span class="s">"veilgate"</span>;
+
+<span class="k">const</span> r = <span class="k">await</span> <span class="f">redact</span>(<span class="s">"deploy key AKIAIOSFODNN7EXAMPLE now"</span>);
+r.output;                 <span class="c">// "deploy key <span class="p">[REDACTED_AWS_KEY_1]</span> now"</span>
+r.stats.regexRedactions;  <span class="c">// 1  (stripped locally, zero Jev cost)</span></pre></div>
+
+<h2 id="s2">rehydrate(text, vault)</h2>
+<p>Replaces every stored placeholder with its original value, resolving <strong>nested placeholders</strong> by looping until stable, so round-trips are exact.</p>
+<div class="code"><div class="code-head">roundtrip.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">import</span> { redact, rehydrate } <span class="k">from</span> <span class="s">"veilgate"</span>;
+
+<span class="k">const</span> input = <span class="s">"email Alice Johnson, ssn 123-45-6789"</span>;
+<span class="k">const</span> r = <span class="k">await</span> <span class="f">redact</span>(input);
+<span class="f">rehydrate</span>(r.output, r.vault) === input; <span class="c">// true</span></pre></div>
+
+<h2 id="s3">The vault</h2>
+<div class="code"><div class="code-head">vault.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">import</span> { Vault } <span class="k">from</span> <span class="s">"veilgate"</span>;
+
+<span class="k">const</span> v = <span class="k">new</span> <span class="f">Vault</span>();
+<span class="k">const</span> p = v.<span class="f">store</span>(<span class="s">"Alice"</span>, <span class="s">"PII_NAME"</span>);  <span class="c">// "<span class="p">[REDACTED_PII_NAME_1]</span>"</span>
+v.<span class="f">get</span>(p);                                <span class="c">// "Alice"</span>
+v.<span class="f">entries</span>();                             <span class="c">// [["[REDACTED_PII_NAME_1]", "Alice"]]</span></pre></div>
+<p>Placeholders are typed and increment per type: <code>[REDACTED_&lt;TYPE&gt;_&lt;n&gt;]</code>.</p>
+
+<h2 id="s4">Lower-level exports</h2>
+<p>For building on the pipeline directly:</p>
+<div class="tbl"><table>
+<thead><tr><th>Export</th><th>Stage</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><code>chunk</code>, <code>inferFormat</code></td><td>01</td><td>Split a payload into spans; detect its format</td></tr>
+<tr><td><code>scanText</code>, <code>luhnValid</code></td><td>01</td><td>Run the regex fast-path; Luhn card validation</td></tr>
+<tr><td><code>evaluateSpans</code>, <code>DEFAULT_JEV_CONFIG</code></td><td>02</td><td>The Jev adapter and its default config</td></tr>
+<tr><td><code>evaluate</code></td><td>03</td><td>The policy engine: span detectors → decision</td></tr>
+<tr><td><code>DEFAULT_POLICY</code>, <code>ACTION_PRIORITY</code></td><td>03</td><td>The built-in balanced policy; action ordering</td></tr>
+<tr><td><code>estimateTokens</code>, <code>batchSpans</code></td><td>02</td><td>Token estimation and batching for Jev calls</td></tr>
+<tr><td><code>VERSION</code></td><td>·</td><td>The package version string</td></tr>
+</tbody></table></div>
+<p><code>DEFAULT_JEV_CONFIG</code>:</p>
+<div class="code"><div class="code-head">defaults<button type="button" class="copy">Copy</button></div><pre>{
+  model: <span class="s">"jev-1.13.0"</span>,
+  baseUrl: <span class="s">"https://api.typesafe.ai/v1/systemone"</span>,
+  maxTokensPerCall: <span class="n">6000</span>,
+  inputPricePerMTok: <span class="n">0.042</span>,
+}</pre></div>
+<div class="callout tip"><div class="ch">Tip</div><p>To change what gets redacted and how, pass a <code>policy</code>. See <a href="/PolicyModel.dc.html">The policy model</a> and the presets in <a href="/Policy.dc.html"><code>veilgate-policy</code></a>.</p></div>
+</article>
+<dc-import name="DocFooter" theme="{{theme}}" prev="Mock vs. live mode" prev-href="/Modes.dc.html" prev-id="04" next="veilgate-policy" next-href="/Policy.dc.html" next-id="06" hint-size="100%,200px"></dc-import>
+</main>
+<aside class="shell-map"><dc-import name="MiniMap" theme="{{theme}}" docno="05" items="{{toc}}" hint-size="190px,280px"></dc-import></aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":3200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'light', toc: ['redact(payload, options?)', 'rehydrate(text, vault)', 'The vault', 'Lower-level exports'] };
+  }
+}
+</script>
+</body>
+</html>

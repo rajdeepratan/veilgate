@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The policy model · Veilgate docs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veilgate-mk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+.prio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 26px}
+.prio > div{padding:16px 16px 18px;border-radius:16px;background:var(--md-surface-container);display:flex;flex-direction:column;gap:10px;font-family:"Mona Sans",sans-serif}
+.prio > div:last-child{}
+.prio .w{font-family:"Martian Mono",monospace;font-size:28px;font-weight:500;line-height:1}
+@media (max-width:640px){.prio{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</helmet>
+<div class="vg {{theme}}" id="top" style="min-height: 100vh">
+<dc-import name="TopBar" theme="{{theme}}" hint-size="100%,104px"></dc-import>
+<div class="shell">
+<aside class="shell-spine"><dc-import name="Spine" theme="{{theme}}" active="policymodel" hint-size="224px,1000px"></dc-import></aside>
+<div class="sheet">
+<main class="shell-main">
+<article class="prose" style="--docno: '11'">
+<div class="stamp"><span>Flow <b>11</b> / 12</span><span>Reference</span><span>Stage 03</span></div>
+<h1>The policy model</h1>
+<p class="lede">A <strong>policy</strong> is a named list of <strong>rules</strong>. Each rule compares one detector against a threshold and, if it fires, proposes an action.</p>
+<div class="code"><div class="code-head">policy.d.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">interface</span> Policy {
+  name: string;
+  rules: PolicyRule[];
+}
+
+<span class="k">interface</span> PolicyRule {
+  detector: DetectorName;   <span class="c">// e.g. "direct_pii"</span>
+  op: <span class="s">"gt"</span> | <span class="s">"gte"</span> | <span class="s">"lt"</span> | <span class="s">"lte"</span>;
+  threshold: number;        <span class="c">// 0..1</span>
+  action: <span class="s">"ALLOW"</span> | <span class="s">"REDACT_AND_FORWARD"</span> | <span class="s">"REROUTE_LOCAL"</span> | <span class="s">"BLOCK"</span>;
+  placeholderType?: string; <span class="c">// label used in the placeholder, default "PII"</span>
+}</pre></div>
+
+<h2 id="s1">Detectors</h2>
+<p>The five values Jev returns per span, each in <code>[0,1]</code>:</p>
+<div class="tbl"><table>
+<thead><tr><th>Detector</th><th>Primitive</th><th>Evaluates</th></tr></thead>
+<tbody>
+<tr><td><code>direct_pii</code></td><td>Noul</td><td>Explicit names, addresses, IDs</td></tr>
+<tr><td><code>contextual_quasi_identifier</code></td><td>Noul</td><td>Combined indirect identifiers</td></tr>
+<tr><td><code>credentials_or_secrets</code></td><td>Noul</td><td>API keys, tokens, passwords</td></tr>
+<tr><td><code>regulated_health_or_financial</code></td><td>Noul</td><td>HIPAA / PCI data</td></tr>
+<tr><td><code>sensitivity_severity</code></td><td>Score</td><td>0.0–1.0 structural-context severity</td></tr>
+</tbody></table></div>
+
+<h2 id="s2">Operators</h2>
+<p><code>gt</code>, <code>gte</code>, <code>lt</code>, <code>lte</code> compare the detector value against <code>threshold</code>. A rule fires when the comparison is true.</p>
+
+<h2 id="s3">Actions and priority</h2>
+<p>When several rules fire for one span, the <strong>highest-priority action wins</strong> (<code>ACTION_PRIORITY</code>).</p>
+<div class="prio">
+<div><span class="w">3</span><span class="chip block" style="align-self: flex-start">Block</span><span style="font-size: 13.5px; color: var(--muted)"><code>blocked</code> set; the caller must refuse to forward</span></div>
+<div><span class="w">2</span><span class="chip redact" style="align-self: flex-start">Redact</span><span style="font-size: 13.5px; color: var(--muted)">Typed placeholder sent; original in the vault</span></div>
+<div><span class="w">1</span><span class="chip reroute" style="align-self: flex-start">Reroute</span><span style="font-size: 13.5px; color: var(--muted)">Payload diverted to a trusted local model</span></div>
+<div><span class="w">0</span><span class="chip allow" style="align-self: flex-start">Allow</span><span style="font-size: 13.5px; color: var(--muted)">Span passes through untouched</span></div>
+</div>
+<p class="fig"><b>Table 11.1</b> Action priority, highest on the left. Wire names: <span class="ic">BLOCK</span> <span class="ic">REDACT_AND_FORWARD</span> <span class="ic">REROUTE_LOCAL</span> <span class="ic">ALLOW</span>.</p>
+
+<h2 id="s4">Placeholder types</h2>
+<p>When a rule redacts a span, <code>placeholderType</code> (default <code>"PII"</code>) labels the inserted placeholder, <code>[REDACTED_&lt;TYPE&gt;_&lt;n&gt;]</code>, incrementing per type. A readable type makes decisions and audit logs legible: <span class="ph">[REDACTED_SSN_1]</span>, <span class="ph">[REDACTED_PII_2]</span>.</p>
+
+<h2 id="s5">Example</h2>
+<div class="code"><div class="code-head">example.ts<button type="button" class="copy">Copy</button></div><pre><span class="k">const</span> policy = {
+  name: <span class="s">"example"</span>,
+  rules: [
+    { detector: <span class="s">"credentials_or_secrets"</span>, op: <span class="s">"gt"</span>, threshold: <span class="n">0.9</span>, action: <span class="s">"BLOCK"</span> },
+    { detector: <span class="s">"regulated_health_or_financial"</span>, op: <span class="s">"gt"</span>, threshold: <span class="n">0.15</span>, action: <span class="s">"REDACT_AND_FORWARD"</span>, placeholderType: <span class="s">"PHI"</span> },
+    { detector: <span class="s">"direct_pii"</span>, op: <span class="s">"gt"</span>, threshold: <span class="n">0.8</span>, action: <span class="s">"REDACT_AND_FORWARD"</span>, placeholderType: <span class="s">"PII"</span> },
+    { detector: <span class="s">"sensitivity_severity"</span>, op: <span class="s">"gte"</span>, threshold: <span class="n">0.5</span>, action: <span class="s">"REROUTE_LOCAL"</span> },
+  ],
+};</pre></div>
+<p>A span that trips both the secrets rule and the PII rule is <strong>blocked</strong>: the higher-priority action wins.</p>
+<div class="callout tip"><div class="ch">Tip</div><p>You rarely write policies by hand. Start from a <a href="/Policy.dc.html">preset</a> and override only what you need with <code>extends</code> in a YAML/JSON policy.</p></div>
+</article>
+<dc-import name="DocFooter" theme="{{theme}}" prev="veilgate-cli" prev-href="/Cli.dc.html" prev-id="10" next="Roadmap" next-href="/Roadmap.dc.html" next-id="12" hint-size="100%,200px"></dc-import>
+</main>
+<aside class="shell-map"><dc-import name="MiniMap" theme="{{theme}}" docno="11" items="{{toc}}" hint-size="190px,300px"></dc-import></aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'light', toc: ['Detectors', 'Operators', 'Actions and priority', 'Placeholder types', 'Example'] };
+  }
+}
+</script>
+</body>
+</html>

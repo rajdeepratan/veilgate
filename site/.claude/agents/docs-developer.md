@@ -7,14 +7,15 @@ generated_at: 2026-11-28T19:29:14Z
 
 ## Role
 
-Owns the Astro docs site (`site/`): content pages, the datasheet design system, the nav/spine, and
+Owns the Astro docs site (`site/`): content pages, the Marker + Material You design system, the nav/spine, and
 the remark/rehype pipeline. Not the library packages — that is `library-developer` at the root.
 
 ## Before Starting
 
 Read `site/.claude/rules/docs-site.md` and `site/.claude/skills/` for the recipes. The canonical
-design source is `site/src/styles/site.css` — the whole datasheet design system (tokens, spine,
-prose, code, tables, callouts, chips, diagrams) in one stylesheet.
+design source is `site/src/styles/site.css` — the whole Marker + Material You design system (tokens, spine,
+prose, code, tables, callouts, chips, diagrams) in one stylesheet; the handoff it came from is
+`site/design-handoff/marker-material-you/` (README = the rules). Garnet means "data was touched" only.
 
 ## Skills
 
@@ -41,7 +42,7 @@ The `slashforge-*` skills ship with SlashForge; the rest are this repo's own.
 ## Quality Checklist
 
 - [ ] Both light and dark themes read correctly; colours come from tokens, not literals
-- [ ] Code fences carry a `title=`; no bare `ts`/`bash` labels; datasheet code colours (not github-*)
+- [ ] Code fences carry a `title=`; no bare `ts`/`bash` labels; custom Shiki code colours (not github-*)
 - [ ] New page is on the spine with the right `NN / <total>` flow number and pager
 - [ ] `npm run build` clean; dev server restarted if `astro.config.mjs`/plugins changed
 - [ ] Content wording preserved in markdown; layout/styles carry the design — the two stay separate

@@ -1,6 +1,6 @@
 ---
 /*
- * The home page (Main.dc.html): a data-sheet front page. The top bar and token
+ * The home page (Main.dc.html): the front page in the marker voice. The top bar and token
  * scope come from Base; this renders the sheet sections and the colophon.
  */
 import Base from '../layouts/Base.astro';
@@ -22,7 +22,7 @@ const npm = 'https://www.npmjs.com/package/veilgate';
         <div class="stamp" style="margin-bottom:30px">
           <span>Data sheet</span><span><b>VG</b> {version}</span><span>Open source · MIT</span>
         </div>
-        <h1 class="display hero-h1" style="font-size:78px;line-height:0.98;font-weight:700;margin:0 0 26px;letter-spacing:-0.03em;font-stretch:80%;text-wrap:balance">The model only ever sees placeholders.</h1>
+        <h1 class="display hero-h1" style="font-size:54px;line-height:1.04;font-weight:600;margin:0 0 26px;letter-spacing:-0.05em;text-wrap:balance">The model only ever sees <span class="hl">placeholders.</span></h1>
         <p class="lede" style="font-size:21px;margin-bottom:30px">Veilgate sits between your app and a cloud model. It strips PII and secrets from every payload before it leaves your boundary, then re-hydrates the reply so your users still see the real values.</p>
         <div class="listing" style="display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;max-width:470px;margin-bottom:18px">
           <code class="mono" style="font-size:15px"><span class="t-brand">$</span> npm install veilgate</code>
@@ -35,7 +35,7 @@ const npm = 'https://www.npmjs.com/package/veilgate';
       </div>
       <div class="hero-aside" style="display:flex;flex-direction:column">
         <div style="display:flex;flex-direction:column">
-          <div style="border:1px solid var(--text);padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+          <div style="border-radius:16px;background:var(--md-surface-container);padding:16px 18px;display:flex;flex-direction:column;gap:6px">
             <span class="label">Your app sends</span>
             <span class="mono" style="font-size:15.5px">email Alice Johnson, ssn 123-45-6789</span>
           </div>
@@ -43,20 +43,21 @@ const npm = 'https://www.npmjs.com/package/veilgate';
             <span style="width:1px;align-self:stretch;background:var(--text)"></span>
             <span class="mono" style="font-size:12px;color:var(--muted)">01 regex → 02 Jev → 03 policy → 04 vault</span>
           </div>
-          <div style="background:var(--bar);color:var(--on-bar);padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+          <div style="border-radius:16px;background:var(--bar);color:var(--on-bar);padding:16px 18px;display:flex;flex-direction:column;gap:8px">
             <span class="label" style="color:var(--on-bar);opacity:0.75">The model sees</span>
-            <span class="mono" style="font-size:15.5px">email <span style="background:var(--brand);color:#1a1814;padding:0 5px">[REDACTED_PII_1]</span></span>
+            <span class="mono" style="font-size:15px">email <span style="background:var(--md-inverse-primary);color:#410008;padding:1px 8px;border-radius:6px">[REDACTED_PII_1]</span></span>
           </div>
           <div style="display:flex;align-items:center;gap:12px;padding-left:22px;height:46px">
             <span style="width:1px;align-self:stretch;background:var(--text)"></span>
             <span class="mono" style="font-size:12px;color:var(--muted)">05 re-hydrate the reply</span>
           </div>
-          <div style="border:1px solid var(--text);padding:14px 16px;display:flex;flex-direction:column;gap:6px">
+          <div style="border-radius:16px;background:var(--md-surface-container);padding:16px 18px;display:flex;flex-direction:column;gap:6px">
             <span class="label">Your user gets</span>
             <span class="mono" style="font-size:15.5px">email Alice Johnson, ssn 123-45-6789</span>
           </div>
         </div>
         <p class="fig" style="margin:12px 0 0"><b>Fig. 1</b> One request, three views. The name and SSN never cross the boundary.</p>
+        <div style="display:flex;align-items:flex-start;gap:6px;margin:10px 0 0 auto"><svg width="60" height="44" viewBox="0 0 70 50" aria-hidden="true"><path d="M66 40 Q40 44 22 24 Q14 14 8 6" fill="none" stroke="var(--mk-ink)" stroke-width="2.5" stroke-linecap="round"></path><path d="M3 14 L8 5 L17 9" fill="none" stroke="var(--mk-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="hand" style="font-size:20px;line-height:1.2;transform:rotate(-2deg);max-width:250px;margin-top:18px">never leaves your server. Alice stays home.</span></div>
       </div>
     </div>
 
@@ -167,13 +168,13 @@ const npm = 'https://www.npmjs.com/package/veilgate';
 
   <section style="max-width:1376px;margin:64px auto 0;padding:0 32px">
     <div style="border-top:1px solid var(--rule);padding-top:34px;display:flex;flex-wrap:wrap;gap:24px 56px;align-items:flex-end">
-      <blockquote class="display" style="flex:999 1 560px;margin:0;font-size:52px;line-height:1.04;font-weight:700;font-stretch:80%;letter-spacing:-0.025em;text-wrap:balance">Sensitive data should never cross your boundary <span style="background:var(--brand);color:#1a1814;padding:0 6px">by accident</span>. Make redaction the default.</blockquote>
+      <blockquote class="display" style="flex:999 1 560px;margin:0;font-size:clamp(22px,6.2vw,38px);line-height:1.12;font-weight:600;letter-spacing:-0.05em;text-wrap:balance">Sensitive data should never cross your boundary <span style="background:var(--md-inverse-primary);color:#410008;padding:0 .22em;border-radius:10px;white-space:nowrap">[REDACTED_ACCIDENT]</span>. Make redaction the default.</blockquote>
       <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
         <span class="label">Design principle</span>
         <a class="btn btn-primary" href={`${base}/guides/introduction`}>Read the introduction →</a>
       </div>
     </div>
-    <p class="fig" style="margin-top:12px">The bar covers "by accident". It is the one thing Veilgate exists to remove.</p>
+    <p class="fig" style="margin-top:12px">Even the accident got redacted. It is the one thing Veilgate exists to remove.</p>
   </section>
 
   <div style="max-width:1376px;margin:24px auto 0;padding:0 32px">

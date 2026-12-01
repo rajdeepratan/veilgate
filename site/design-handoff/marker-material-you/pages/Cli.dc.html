@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>veilgate-cli · Veilgate docs</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veilgate-mk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="vg {{theme}}" id="top" style="min-height: 100vh">
+<dc-import name="TopBar" theme="{{theme}}" hint-size="100%,104px"></dc-import>
+<div class="shell">
+<aside class="shell-spine"><dc-import name="Spine" theme="{{theme}}" active="cli" hint-size="224px,1000px"></dc-import></aside>
+<div class="sheet">
+<main class="shell-main">
+<article class="prose" style="--docno: '10'">
+<div class="stamp"><span>Flow <b>10</b> / 12</span><span>Packages</span><span>Command line</span><span>15 tests</span></div>
+<h1>veilgate-cli</h1>
+<p class="lede">The <code>veilgate</code> command. Redact text or stdin, and benchmark a policy against a labeled dataset for precision, recall and latency.</p>
+<div class="code"><div class="code-head">terminal<button type="button" class="copy">Copy</button></div><pre>npm install -g veilgate-cli
+<span class="c"># or run without installing:</span>
+npx veilgate-cli redact <span class="s">"..."</span></pre></div>
+
+<h2 id="s1">Usage</h2>
+<div class="code"><div class="code-head">veilgate --help</div><pre>usage: veilgate &lt;command&gt; [options]
+
+commands:
+  redact [text]        redact TEXT (or stdin when omitted) and print the result
+  bench  &lt;file.jsonl&gt;  benchmark a policy against a labeled dataset
+
+options:
+  --policy &lt;name&gt;   balanced | gdpr-strict | hipaa-safe-harbor | soc2-secrets  (default: balanced)
+  --mode &lt;mode&gt;     mock | live  (default: mock)
+  --json            emit JSON instead of a human-readable report</pre></div>
+
+<h2 id="s2">redact</h2>
+<div class="code"><div class="code-head">terminal<button type="button" class="copy">Copy</button></div><pre>veilgate redact <span class="s">"email Alice Johnson, ssn 123-45-6789"</span>
+echo <span class="s">"the admin password is hunter2"</span> | veilgate redact --policy soc2-secrets
+veilgate redact <span class="s">"My name is Alice Johnson."</span> --json</pre></div>
+<p>With no <code>text</code> argument it reads from stdin, so it drops into a shell pipeline.</p>
+
+<h2 id="s3">bench</h2>
+<p>Benchmark a policy against a labeled <code>.jsonl</code> dataset and report precision, recall and p50/p95 latency:</p>
+<div class="code"><div class="code-head">terminal<button type="button" class="copy">Copy</button></div><pre>veilgate bench apps/cli/fixtures/sample.jsonl
+veilgate bench apps/cli/fixtures/sample.jsonl --policy gdpr-strict --json</pre></div>
+<p>The repo ships <code>apps/cli/fixtures/sample.jsonl</code> to try it against.</p>
+<div class="callout tip"><div class="ch">Tip</div><p><code>bench</code> runs in mock mode by default, so you can compare presets deterministically before spending anything against a live Jev key.</p></div>
+</article>
+<dc-import name="DocFooter" theme="{{theme}}" prev="veilgate-langchain" prev-href="/LangChain.dc.html" prev-id="09" next="The policy model" next-href="/PolicyModel.dc.html" next-id="11" hint-size="100%,200px"></dc-import>
+</main>
+<aside class="shell-map"><dc-import name="MiniMap" theme="{{theme}}" docno="10" items="{{toc}}" hint-size="190px,240px"></dc-import></aside>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":2300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.theme ?? 'light', toc: ['Usage', 'redact', 'bench'] };
+  }
+}
+</script>
+</body>
+</html>

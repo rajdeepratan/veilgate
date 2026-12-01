@@ -30,7 +30,7 @@ Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
   (11), `veilgate-cli` (15) — **114 total**, green.
 - **Git + GitHub** — `rajdeepratan/veilgate`, imported feature-by-feature; `delete_branch_on_merge`
   on; only `main` remains.
-- **Docs live** — the Astro datasheet site deploys to **https://rajdeepratan.com/veilgate** (its own
+- **Docs live** — the Astro docs site (Marker + Material You design) deploys to **https://rajdeepratan.com/veilgate** (its own
   Vercel project at the subpath; routed from the main site). Includes a Changelog page in the nav.
 - **Automation** — CI (`pnpm -r lint/test/build` + docs build) on every PR; **Changesets** drives
   releases (version PR → publish + tags + GitHub releases on merge). `CHANGELOG.md` + per-package

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Veilgate pager and colophon</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./veilgate-mk.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600;700&amp;family=Mona+Sans:wght@400;500;600;700&amp;family=Kalam:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="vg {{theme}}" style="font-family: 'Mona Sans', sans-serif; color: var(--text); background: transparent">
+<sc-if value="{{pager}}" hint-placeholder-val="{{ true }}">
+<nav class="pager" aria-label="Previous and next in the flow">
+<sc-if value="{{hasPrev}}" hint-placeholder-val="{{ true }}">
+<a class="pg" href="{{prevHref}}"><span class="dir">← upstream · {{prevId}}</span><span class="t">{{prev}}</span></a>
+</sc-if>
+<sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
+<a class="pg next" href="{{nextHref}}"><span class="dir">downstream · {{nextId}} →</span><span class="t">{{next}}</span></a>
+</sc-if>
+</nav>
+</sc-if>
+<footer class="foot">
+<span style="color: var(--text); font-weight: 600">Veilgate</span>
+<span>MIT</span>
+<span>v0.1.0</span>
+<a href="https://github.com/rajdeepratan/veilgate">GitHub</a>
+<a href="https://www.npmjs.com/package/veilgate">npm</a>
+<span class="fbar" aria-hidden="true"><i style="width: 46px"></i><i style="width: 20px; background: var(--brand)"></i><i style="width: 9px"></i></span>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"pager":{"editor":"boolean","default":true},"prev":{"editor":null},"prevHref":{"editor":null},"prevId":{"editor":null},"next":{"editor":null},"nextHref":{"editor":null},"nextId":{"editor":null},"$preview":{"width":960,"height":220}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    return {
+      theme: p.theme ?? 'light',
+      pager: p.pager ?? true,
+      hasPrev: p.prev !== '',
+      hasNext: p.next !== '',
+      prev: p.prev ?? 'Install & quickstart',
+      prevHref: p.prevHref ?? '/Install.dc.html',
+      prevId: p.prevId ?? '02',
+      next: p.next ?? 'Mock vs. live mode',
+      nextHref: p.nextHref ?? '/Modes.dc.html',
+      nextId: p.nextId ?? '04'
+    };
+  }
+}
+</script>
+</body>
+</html>
