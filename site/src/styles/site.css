@@ -347,6 +347,15 @@ html { scroll-padding-top: calc(97px + 20px); }
   }
 }
 
+/* Mobile app bar: three tidy rows — brand / pill search / links (the theme
+   toggle sits at the end of the links, as in TopBar.dc.html). */
+@media (max-width: 900px) {
+  .vg-top { gap: 12px 16px; min-height: 0; padding-top: 14px; padding-bottom: 14px; }
+  .vg-top .brand { order: 1; }
+  .vg-top .search { order: 2; flex-basis: 100%; }
+  .vg-top .top-links { order: 3; flex-basis: 100%; margin-left: 0; justify-content: flex-start; }
+}
+
 /* ---------- Mobile spine toggle (the site uses a button, not <summary>) ---------- */
 .spine-toggle { display: none; }
 @media (max-width: 900px) {
@@ -446,7 +455,7 @@ html { scroll-padding-top: calc(97px + 20px); }
   .schem { grid-template-columns: 1fr !important; }
   .schem .wire { display: none; }
   .pin::before { display: none; }
-  .hero-h1 { font-size: 40px !important; }
+  .hero-h1 { font-size: 46px !important; }
 }
 
 /* Tighter on small phones for the home's full-bleed sections. */
