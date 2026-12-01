@@ -12,6 +12,7 @@ _Nothing in flight._ `docs/slashforge/active/` is empty. New changes land in a f
 
 | Slug | Built | Archived |
 |---|---|---|
+| `docs-marker-redesign` | docs site: Marker + Material You redesign (#26) | 2026-12-01 |
 | `jev-redact-core` | `veilgate` (core engine) | 2026-11-30 |
 | `policy-presets` | `veilgate-policy` | 2026-11-30 |
 | `middleware-proxy` | `veilgate-proxy` | 2026-11-30 |
