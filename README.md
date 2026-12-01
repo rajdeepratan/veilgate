@@ -484,6 +484,21 @@ pnpm serve       # build + run examples/serve.mjs
 Requires **Node 22+** and **pnpm**. The workspace globs `packages/*` and `apps/*`. The docs site in
 `site/` is standalone (uses `npm`, not the workspace).
 
+### Verifying the live Jev path
+
+`pnpm test` runs fully hermetically — mock mode plus a mocked `@typesafe-ai/sdk` contract test, with no
+key and no network, so it covers the live adapter's request/answer mapping in CI. The built-in live
+path is additionally covered by a **key-gated integration test** that calls the real Jev API. It is
+skipped unless `TYPESAFE_API_KEY` is set (so CI and ordinary `pnpm test` stay hermetic):
+
+```bash
+TYPESAFE_API_KEY=<funded-key> pnpm --filter veilgate test:integration
+```
+
+It asserts the behaviour end to end against the live model — a secret is blocked or redacted, PII
+drives a non-`ALLOW` action and re-hydrates exactly, and benign text passes through untouched — not
+merely that the call returned. A **funded** key is required (the run spends credits).
+
 ## Contributing
 
 This repo is set up for the **SlashForge** spec-driven workflow (the `.claude/` tooling and
