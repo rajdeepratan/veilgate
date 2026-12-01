@@ -145,7 +145,7 @@ Update `src/shiki-datasheet.mjs`. Code blocks are dark in both modes, so both th
 | Function names | `#ffffff` | bold |
 | Strings | `#d6d2d5` | |
 | Numbers, constants | `#ffdad8` | |
-| Comments | `#8f8c90` | italic |
+| Comments | `#a3a0a4` | italic |
 | Background | `#313032` light, `#0b0a0c` dark | |
 
 Restart the dev server after editing the Shiki file or `astro.config.mjs`; they are not hot-reloaded.

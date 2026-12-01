@@ -19,7 +19,7 @@ const SCOPES = (c) => [
   { scope: ['keyword.operator', 'punctuation', 'meta.brace'], settings: { foreground: c.fg } },
 ];
 
-const PALETTE = { kw: '#ffb3b0', fn: '#ffffff', str: '#d6d2d5', num: '#ffdad8', com: '#8f8c90' };
+const PALETTE = { kw: '#ffb3b0', fn: '#ffffff', str: '#d6d2d5', num: '#ffdad8', com: '#a3a0a4' };
 
 export const veilgateLight = {
   name: 'veilgate-light',
