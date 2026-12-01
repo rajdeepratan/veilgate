@@ -14,7 +14,7 @@ marks only the places where data was touched. That design exists only as a hando
 not on the site yet.
 
 ## Behaviour
-Once shipped, every route (home, the 12 docs pages, the search modal, the mobile spine toggle)
+Once shipped, every route (home, every docs page in `FLAT` (14 today), the search modal, the mobile spine toggle)
 renders in the new design, in both light and dark:
 - **Type:** Martian Mono for display, headings, labels, numbering and code; Mona Sans for body and
   UI; Kalam for margin notes and callout headings only. All loaded from one Google Fonts link.

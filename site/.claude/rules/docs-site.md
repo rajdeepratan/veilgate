@@ -48,8 +48,9 @@ layout/plugins/styles are the design.
 - **Callouts**: `:::tip[Label]` / `:::note` / `:::caution` → `.callout.{tip,note,caution}` + `.ch`.
 - **Tables** → `.tbl`; a cell that is exactly `ALLOW`/`REDACT_AND_FORWARD`/`REROUTE_LOCAL`/`BLOCK`
   becomes a policy `.chip` (`rehype-policy-chips`).
-- **Placeholders**: `[REDACTED_*]` text is wrapped by `rehype-placeholders`: `.p` inside code
-  (garnet-light pill), `.ph` in prose (graphite bar).
+- **Placeholders**: `[REDACTED_*]` text is wrapped by `rehype-placeholders` as `.p`. Inside code
+  blocks it is a garnet-light pill; inside inline code in prose it is the graphite bar
+  (`.prose :not(pre) > code .p`, same look as `.ph`).
 - Raw HTML in markdown passes through — the architecture diagrams (`.arch-*`) and the pipeline
   ladder (`.lad`) are authored as raw HTML blocks styled by `site.css`.
 

@@ -319,12 +319,12 @@ body:has(.vg.dark){background:#141315}
 /* The token scope sits on <html>, so the surface paints the whole canvas in
    both themes. The design's `body:has(.vg.dark)` can't match an ancestor, so
    set the dark body here (the light body colour comes from the design block). */
-html.vg { min-height: 100%; --hdr: 97px; }
+html.vg { min-height: 100%; --hdr: 108px; }
 html.vg.dark body { background: #141315; }
 
 /* Smooth in-page scrolling for the "top of page" link and the on-this-page
    jumps; scroll-padding keeps an anchored heading clear of the sticky header. */
-html { scroll-padding-top: calc(97px + 20px); }
+html { scroll-padding-top: calc(108px + 20px); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
@@ -350,6 +350,11 @@ html { scroll-padding-top: calc(97px + 20px); }
 /* Stamp cells are inline-flex, which drops the space around a <b> ("Flow <b>03</b> / 14"
    renders "Flow03/ 14"); a small gap restores it. */
 .stamp > span { gap: .4em; }
+
+/* Placeholders in prose: rehype-placeholders wraps [REDACTED_*] inside inline code as `.p`, which
+   the design only styles under `.code`. Give prose ones the handoff's prose treatment — the
+   graphite bar (same as `.ph`). */
+.prose :not(pre) > code .p { background: var(--md-on-surface); color: var(--md-surface); padding: 1px 6px; border-radius: 4px; }
 
 /* Mobile app bar: three tidy rows — brand / pill search / links (the theme
    toggle sits at the end of the links, as in TopBar.dc.html). */
@@ -430,7 +435,8 @@ html { scroll-padding-top: calc(97px + 20px); }
 .hit { display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; align-items: baseline; padding: 12px 14px; border-radius: 16px; text-decoration: none; }
 .vg .hit { color: var(--text); }
 .vg .hit:hover { background: var(--state); }
-.vg .hit[aria-selected="true"] { background: var(--mk-garnet-c); color: var(--mk-on-garnet-c); }
+/* A selected result is not "data touched", so it stays neutral (garnet is reserved). */
+.vg .hit[aria-selected="true"] { background: var(--md-secondary-container); color: var(--md-on-secondary-container); }
 .hit b { font-family: "Martian Mono", monospace; font-size: 14px; font-weight: 600; letter-spacing: -.04em; color: inherit; }
 .hit p { margin: 3px 0 0; font-family: "Mona Sans", ui-sans-serif, system-ui, sans-serif; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
 .hit[aria-selected="true"] p { color: inherit; }

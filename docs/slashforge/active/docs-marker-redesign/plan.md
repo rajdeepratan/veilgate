@@ -81,7 +81,7 @@ confirm it FAILS, then implement and confirm it PASSES.
 4. The `.vg.light` / `.vg.dark` token blocks in `site.css` byte-match those in `veilgate-mk.css`
    (extracted with `sed`, then `diff`).
 5. The built `dist/veilgate/guides/pipeline/index.html` contains `class="mk-note"` with
-   `stop 3 of 12`, where 3 and 12 come from `nav.ts`. Every docs page's note matches its
+   `stop 3 of 14`, where 3 and 14 (`FLAT.length`) come from `nav.ts`. Every docs page's note matches its
    `Flow NN / FLAT.length` stamp.
 6. The built home contains `class="hl"` and "Alice stays home". The header contains `class="hand"`.
    `favicon.svg` contains `#252526`.
