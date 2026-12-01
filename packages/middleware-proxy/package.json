@@ -1,6 +1,6 @@
 {
   "name": "veilgate-proxy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-agnostic PII/DLP redaction gateway + dependency-free Node HTTP handler for veilgate.",
   "license": "MIT",
   "type": "module",

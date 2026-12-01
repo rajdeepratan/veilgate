@@ -1,6 +1,6 @@
 {
   "name": "veilgate-policy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Compliance presets (GDPR/HIPAA/SOC 2) and a declarative YAML/JSON policy loader for veilgate.",
   "license": "MIT",
   "type": "module",
