@@ -53,8 +53,11 @@ reference this file rather than restating it. Human-authored — edit deliberate
 - The compliance presets (`gdpr-strict`, `hipaa-safe-harbor`, `soc2-secrets`, `balanced`) are tunable
   defaults, not certified compliance. Documentation must not claim certification.
 
-## 10. The live Jev path is unverified
+## 10. The live Jev path is verified and type-safe against the SDK
 
-- Only mock mode and an injected `client` are tested. The built-in live wrapper around
-  `@typesafe-ai/sdk` is **not integration-tested** and is known to mismatch the real SDK — never
-  present it as production-ready; direct users to inject a verified client.
+- The built-in live wrapper around `@typesafe-ai/sdk` is written to the real SDK (v0.7:
+  `TypeSafeClient`, a `noul()` / `score()` question map, nested-answer parsing), type-checked against
+  it, and covered by a hermetic contract test (runs in CI) plus a key-gated integration test against
+  the real API. `mode: "live"` works in production as-is; injecting a `client` is for control over how
+  the SDK client is built, not a correctness workaround. Any change to the wrapper must keep it
+  type-safe against the installed SDK and keep both tests green.

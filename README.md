@@ -432,11 +432,6 @@ The regex fast-path runs **before** Jev in both modes, and live mode sends Jev o
 the **post-regex** payload — a regex-stripped secret is never leaked into Jev's
 ambient state (covered by a regression test, `packages/core/test/redact.test.ts`).
 
-> **Honest limit:** the built-in live adapter wrapper around `@typesafe-ai/sdk` is **not
-> integration-tested** and is known to mismatch the real SDK. Mock mode and an injected `client`
-> are fully exercised; for production today, **inject a verified client** via `options.client`.
-> See the [roadmap](#roadmap).
-
 ## Documentation
 
 The full documentation lives in [`site/`](site/) — an Astro "datasheet"-styled docs site that renders
