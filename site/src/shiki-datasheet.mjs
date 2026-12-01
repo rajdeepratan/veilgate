@@ -22,13 +22,13 @@ const SCOPES = (c) => [
 export const veilgateLight = {
   name: 'veilgate-light',
   type: 'light',
-  colors: { 'editor.foreground': '#1a1814', 'editor.background': '#ebe6da' },
-  tokenColors: SCOPES({ fg: '#1a1814', str: '#6e4a12', num: '#b03c0c', com: '#6f6a5e' }),
+  colors: { 'editor.foreground': '#1e2227', 'editor.background': '#eef1ee' },
+  tokenColors: SCOPES({ fg: '#1e2227', str: '#7a5a2e', num: '#0a7267', com: '#7b817e' }),
 };
 
 export const veilgateDark = {
   name: 'veilgate-dark',
   type: 'dark',
-  colors: { 'editor.foreground': '#ece6d6', 'editor.background': '#1f1d17' },
-  tokenColors: SCOPES({ fg: '#ece6d6', str: '#dcb878', num: '#ff7d43', com: '#958e7e' }),
+  colors: { 'editor.foreground': '#e7eae7', 'editor.background': '#141a1a' },
+  tokenColors: SCOPES({ fg: '#e7eae7', str: '#cbb68a', num: '#52ddca', com: '#8f9490' }),
 };
