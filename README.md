@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-e0531b">
-  <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-1a1814">
-  <img alt="TypeScript strict ESM" src="https://img.shields.io/badge/TypeScript-strict%20ESM-24508f">
-  <img alt="114 tests passing" src="https://img.shields.io/badge/tests-114%20passing-2e6b3c">
-  <img alt="mock-first" src="https://img.shields.io/badge/mode-mock--first-8a6100">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-a33b3d">
+  <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-252526">
+  <img alt="TypeScript strict ESM" src="https://img.shields.io/badge/TypeScript-strict%20ESM-47464a">
+  <img alt="114 tests passing" src="https://img.shields.io/badge/tests-114%20passing-252526">
+  <img alt="mock-first" src="https://img.shields.io/badge/mode-mock--first-47464a">
 </p>
 
 > A PII & DLP redaction firewall for LLM pipelines — a hybrid **regex fast-path** + **TypeSafe Jev (System One)** calibrated evaluation. Mock-first, framework-agnostic, reversible.
