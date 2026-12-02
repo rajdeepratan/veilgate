@@ -47,10 +47,9 @@ A visitor to the home page and docs pages sees:
      in mock mode with no network, so the 1.00 scores show the wiring works and say nothing about
      real-world accuracy.
 5. **Known limitations**: a short, plainly worded list on the home page, near the specifications:
-   - the built-in live Jev adapter is not verified end to end against the real API
    - the presets are tunable starting points, not certified for GDPR, HIPAA or SOC 2
-   - mock mode redacts a flagged span whole, not just the sensitive words
-   - streaming responses are blocked, not redacted
+   - a flagged span is redacted whole, not just the sensitive words (in every mode)
+   - streaming isn't supported; the Vercel AI SDK middleware refuses streamed calls
    - the vault is in-memory and per call
    - the bench fixture is 8 rows
 

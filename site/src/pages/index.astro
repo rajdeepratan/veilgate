@@ -121,7 +121,7 @@ const npm = 'https://www.npmjs.com/package/veilgate';
   &#123;"spanId":"s0","action":"REDACT_AND_FORWARD","via":"regex",
    "regexType":"SSN","placeholder":"<span class="ph">[REDACTED_SSN_1]</span>"&#125;,
   &#123;"spanId":"s0","action":"REDACT_AND_FORWARD","via":"jev",
-   "detectors":&#123;"direct_pii":0.9,<span class="dim"> …</span>&#125;,
+   "detectors":&#123;"direct_pii":0.9,<span class="dim"> …</span>&#125;,<span class="dim"> …</span>
    "placeholder":"<span class="ph">[REDACTED_PII_1]</span>"&#125;]&#125;
 
 <span class="dim"># terminal 1 logs</span>
@@ -151,7 +151,7 @@ precision 1.00  recall 0.80  f1 0.89
 confusion tp=4 fp=0 fn=1 tn=3
 latency   p50 0.03ms  p95 0.90ms
 est cost  $0.0044 / 10k reqs</pre></div>
-        <p class="fig" style="margin-top:10px">8 labelled rows in mock mode, with no network calls. The 1.00s show the wiring works, not that it is accurate. soc2-secrets misses "the VP of Sales who moved to Austin" because it has no rule for contextual identifiers.</p>
+        <p class="fig" style="margin-top:10px">8 labelled rows in mock mode, with no network calls. The 1.00s show the wiring works, not that it is accurate. soc2-secrets misses "the VP of Sales who moved to Austin last Tuesday" because it has no rule for contextual identifiers.</p>
       </div>
     </div>
   </section>
@@ -173,10 +173,9 @@ est cost  $0.0044 / 10k reqs</pre></div>
       <p class="fig" style="margin-top:-12px">Jev is TypeSafe AI's calibrated System One model, called via <span class="ic">@typesafe-ai/sdk</span>. Veilgate is the firewall around it. The latency and throughput figures are <b>TypeSafe's published numbers for Jev</b>, not benchmarks of this library.</p>
       <p class="label" style="margin:26px 0 12px;color:var(--text)">Known limitations</p>
       <ul class="feat">
-        <li>The built-in live Jev adapter hasn't been verified end to end against the real API. Mock mode is fully tested.</li>
         <li>Presets are starting points, not certified for GDPR, HIPAA or SOC 2.</li>
-        <li>Mock mode redacts a flagged span whole, not just the sensitive words.</li>
-        <li>Streaming responses are refused, not redacted.</li>
+        <li>A flagged sentence is redacted whole, not just the sensitive words.</li>
+        <li>Streaming isn't supported. The Vercel AI SDK middleware refuses streamed calls instead of passing them through unredacted.</li>
         <li>The vault is in-memory and lives for one call.</li>
         <li>The bench fixture is 8 rows.</li>
       </ul>

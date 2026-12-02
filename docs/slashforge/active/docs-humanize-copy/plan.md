@@ -52,18 +52,16 @@ precision/recall/f1, p50/p95). Caption: "8 labelled rows, mock mode, no network.
 mean the wiring works, not that it's accurate. soc2-secrets misses "the VP of Sales who moved to Austin" because it has no rule for contextual
 identifiers." (The first draft said it skips names; checking the preset proved that wrong.)
 
-The soc2 claim is checked before it ships: confirm the missed row is a PII row, and that the
-soc2-secrets preset has no `direct_pii` rule. If either is false, the caption only states the
-number.
+The soc2 claim was checked before shipping: the one false negative is the contextual row, and
+soc2-secrets has no `contextual_quasi_identifier` rule.
 
 ### Known limitations block
 
 Label: `Known limitations`. Items:
 
-- The built-in live Jev adapter hasn't been verified end to end against the real API. Mock mode is fully tested.
 - Presets are starting points, not certified for GDPR, HIPAA or SOC 2.
-- Mock mode redacts a flagged span whole, not just the sensitive words.
-- Streaming responses are refused, not redacted.
+- A flagged sentence is redacted whole, not just the sensitive words.
+- Streaming isn't supported. The Vercel AI SDK middleware refuses streamed calls instead of passing them through unredacted.
 - The vault is in-memory and lives for one call.
 - The bench fixture is 8 rows.
 
