@@ -110,8 +110,8 @@ const npm = 'https://www.npmjs.com/package/veilgate';
 
   <section style="max-width:1376px;margin:64px auto 0;padding:0 32px">
     <div class="sec-h"><span class="n">3</span><h2>Two real runs, mock mode</h2></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:28px">
-      <div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:0 28px">
+      <div style="display:grid;grid-row:span 2;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:0;min-width:0">
         <div class="listing"><pre><span class="dim"># terminal 1</span>
 <span class="t-brand">$</span> pnpm serve
 <span class="dim"># terminal 2</span>
@@ -126,9 +126,9 @@ const npm = 'https://www.npmjs.com/package/veilgate';
 
 <span class="dim"># terminal 1 logs</span>
   → sent to cloud model (redacted): <span class="ph">[REDACTED_PII_1]</span></pre></div>
-        <p class="fig" style="margin-top:10px">The regex caught the SSN first. Then the mock flagged the whole span as PII, so the cloud got one placeholder, without even the word "email". Trimmed only where marked <span class="ic">…</span>.</p>
+        <p class="fig" style="margin:10px 0 28px">The regex caught the SSN first. Then the mock flagged the whole span as PII, so the cloud got one placeholder, without even the word "email". Trimmed only where marked <span class="ic">…</span>.</p>
       </div>
-      <div>
+      <div style="display:grid;grid-row:span 2;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);row-gap:0;min-width:0">
         <div class="listing"><pre><span class="t-brand">$</span> for p in balanced gdpr-strict hipaa-safe-harbor soc2-secrets; do
     veilgate bench apps/cli/fixtures/sample.jsonl --policy $p; done
 policy balanced   n=8
@@ -151,7 +151,7 @@ precision 1.00  recall 0.80  f1 0.89
 confusion tp=4 fp=0 fn=1 tn=3
 latency   p50 0.03ms  p95 0.90ms
 est cost  $0.0044 / 10k reqs</pre></div>
-        <p class="fig" style="margin-top:10px">8 labelled rows in mock mode, with no network calls. The 1.00s show the wiring works, not that it is accurate. soc2-secrets misses "the VP of Sales who moved to Austin last Tuesday" because it has no rule for contextual identifiers.</p>
+        <p class="fig" style="margin:10px 0 28px">8 labelled rows in mock mode, with no network calls. The 1.00s show the wiring works, not that it is accurate. soc2-secrets misses "the VP of Sales who moved to Austin last Tuesday" because it has no rule for contextual identifiers.</p>
       </div>
     </div>
   </section>
