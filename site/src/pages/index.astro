@@ -115,7 +115,8 @@ const npm = 'https://www.npmjs.com/package/veilgate';
         <div class="listing"><pre><span class="dim"># terminal 1</span>
 <span class="t-brand">$</span> pnpm serve
 <span class="dim"># terminal 2</span>
-<span class="t-brand">$</span> curl -sX POST localhost:8787 -d '"email Alice Johnson, ssn 123-45-6789"'
+<span class="t-brand">$</span> curl -sX POST localhost:8787 \
+    -d '"email Alice Johnson, ssn 123-45-6789"'
 &#123;"status":"forwarded","text":"Thanks — your message was processed.",
  "decisions":[
   &#123;"spanId":"s0","action":"REDACT_AND_FORWARD","via":"regex",
