@@ -56,8 +56,8 @@ const npm = 'https://www.npmjs.com/package/veilgate';
             <span class="mono" style="font-size:15.5px">email Alice Johnson, ssn 123-45-6789</span>
           </div>
         </div>
-        <p class="fig" style="margin:12px 0 0"><b>Fig. 1</b> One request, three views. The name and SSN never cross the boundary.</p>
-        <div style="display:flex;align-items:flex-start;gap:6px;margin:10px 0 0 auto"><svg width="60" height="44" viewBox="0 0 70 50" aria-hidden="true"><path d="M66 40 Q40 44 22 24 Q14 14 8 6" fill="none" stroke="var(--mk-ink)" stroke-width="2.5" stroke-linecap="round"></path><path d="M3 14 L8 5 L17 9" fill="none" stroke="var(--mk-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="hand" style="font-size:20px;line-height:1.2;transform:rotate(-2deg);max-width:250px;margin-top:18px">never leaves your server. Alice stays home.</span></div>
+        <p class="fig" style="margin:12px 0 0">One request, three views.</p>
+        <div style="display:flex;align-items:flex-start;gap:6px;margin:10px 0 0 auto"><svg width="60" height="44" viewBox="0 0 70 50" aria-hidden="true"><path d="M66 40 Q40 44 22 24 Q14 14 8 6" fill="none" stroke="var(--mk-ink)" stroke-width="2.5" stroke-linecap="round"></path><path d="M3 14 L8 5 L17 9" fill="none" stroke="var(--mk-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="hand" style="font-size:20px;line-height:1.2;transform:rotate(-2deg);max-width:250px;margin-top:18px">never leaves your server.</span></div>
       </div>
     </div>
 
@@ -103,33 +103,55 @@ const npm = 'https://www.npmjs.com/package/veilgate';
     <div style="display:flex;align-items:center;gap:14px;margin-top:22px">
       <span class="mono" style="font-size:12px;color:var(--brand-text)">05</span>
       <span style="flex:1;height:0;border-top:1px dashed var(--text)"></span>
-      <span class="ui" style="font-size:14.5px"><b>Re-hydrate.</b> The reply is restored on the way back; the cloud only saw placeholders.</span>
+      <span class="ui" style="font-size:14.5px"><b>Re-hydrate.</b> The reply is restored on the way back.</span>
     </div>
-    <p class="fig" style="margin-top:14px"><b>Fig. 2</b> Signal path of a <span class="ic">redact()</span> call. The marker runs left to right; each stage lamp lights as it passes.</p>
+    <p class="fig" style="margin-top:14px"><b>Fig. 1</b> Signal path of a <span class="ic">redact()</span> call.</p>
   </section>
 
   <section style="max-width:1376px;margin:64px auto 0;padding:0 32px">
-    <div class="sec-h"><span class="n">3</span><h2>Two outcomes, as logged by <span class="mono" style="font-size:24px;font-weight:500">pnpm serve</span></h2></div>
+    <div class="sec-h"><span class="n">3</span><h2>Two real runs, mock mode</h2></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:28px">
       <div>
-        <div class="listing"><pre><span class="t-brand">$</span> curl -X POST localhost:8787
-<span class="dim">&gt; "email Alice Johnson, ssn 123-45-6789"</span>
-<span class="lbl">STAGE 1 · REGEX</span>ssn 123-45-6789 → <span class="ph">[REDACTED_SSN_1]</span>
-<span class="lbl"></span><span class="dim">local, zero cost</span>
-<span class="lbl">STAGE 2 · JEV</span>direct_pii P=0.96 → <span class="t-redact">REDACT_AND_FORWARD</span>
-<span class="lbl t-redact">SENT TO CLOUD</span>email <span class="ph">[REDACTED_PII_1]</span>
-<span class="lbl t-allow">REPLY</span>original values re-hydrated for the user</pre></div>
-        <p class="fig" style="margin-top:10px;display:flex;gap:10px;align-items:center"><span class="chip redact">Redact</span><span><b>Fig. 3</b> Trace A, redacting PII.</span></p>
+        <div class="listing"><pre><span class="dim"># terminal 1</span>
+<span class="t-brand">$</span> pnpm serve
+<span class="dim"># terminal 2</span>
+<span class="t-brand">$</span> curl -sX POST localhost:8787 -d '"email Alice Johnson, ssn 123-45-6789"'
+&#123;"status":"forwarded","text":"Thanks — your message was processed.",
+ "decisions":[
+  &#123;"spanId":"s0","action":"REDACT_AND_FORWARD","via":"regex",
+   "regexType":"SSN","placeholder":"<span class="ph">[REDACTED_SSN_1]</span>"&#125;,
+  &#123;"spanId":"s0","action":"REDACT_AND_FORWARD","via":"jev",
+   "detectors":&#123;"direct_pii":0.9,<span class="dim"> …</span>&#125;,
+   "placeholder":"<span class="ph">[REDACTED_PII_1]</span>"&#125;]&#125;
+
+<span class="dim"># terminal 1 logs</span>
+  → sent to cloud model (redacted): <span class="ph">[REDACTED_PII_1]</span></pre></div>
+        <p class="fig" style="margin-top:10px">The regex caught the SSN first. Then the mock flagged the whole span as PII, so the cloud got one placeholder, without even the word "email". Trimmed only where marked <span class="ic">…</span>.</p>
       </div>
       <div>
-        <div class="listing"><pre><span class="t-brand">$</span> curl -X POST localhost:8787
-<span class="dim">&gt; "the admin password is hunter2"</span>
-<span class="lbl">STAGE 2 · JEV</span>credentials_or_secrets P=0.98
-<span class="lbl t-block">POLICY · BLOCK</span>HTTP 403, refused to forward
-<span class="lbl t-block">RESULT</span>the model was never called
-<span class="lbl"></span>
-<span class="lbl"></span></pre></div>
-        <p class="fig" style="margin-top:10px;display:flex;gap:10px;align-items:center"><span class="chip block">Block</span><span><b>Fig. 4</b> Trace B, blocking a secret.</span></p>
+        <div class="listing"><pre><span class="t-brand">$</span> for p in balanced gdpr-strict hipaa-safe-harbor soc2-secrets; do
+    veilgate bench apps/cli/fixtures/sample.jsonl --policy $p; done
+policy balanced   n=8
+precision 1.00  recall 1.00  f1 1.00
+confusion tp=5 fp=0 fn=0 tn=3
+latency   p50 0.03ms  p95 0.88ms
+est cost  $0.0044 / 10k reqs
+policy gdpr-strict   n=8
+precision 1.00  recall 1.00  f1 1.00
+confusion tp=5 fp=0 fn=0 tn=3
+latency   p50 0.03ms  p95 0.89ms
+est cost  $0.0044 / 10k reqs
+policy hipaa-safe-harbor   n=8
+precision 1.00  recall 1.00  f1 1.00
+confusion tp=5 fp=0 fn=0 tn=3
+latency   p50 0.03ms  p95 0.86ms
+est cost  $0.0044 / 10k reqs
+policy soc2-secrets   n=8
+precision 1.00  recall 0.80  f1 0.89
+confusion tp=4 fp=0 fn=1 tn=3
+latency   p50 0.03ms  p95 0.90ms
+est cost  $0.0044 / 10k reqs</pre></div>
+        <p class="fig" style="margin-top:10px">8 labelled rows in mock mode, with no network calls. The 1.00s show the wiring works, not that it is accurate. soc2-secrets misses "the VP of Sales who moved to Austin" because it has no rule for contextual identifiers.</p>
       </div>
     </div>
   </section>
@@ -149,6 +171,15 @@ const npm = 'https://www.npmjs.com/package/veilgate';
         </tbody>
       </table></div>
       <p class="fig" style="margin-top:-12px">Jev is TypeSafe AI's calibrated System One model, called via <span class="ic">@typesafe-ai/sdk</span>. Veilgate is the firewall around it. The latency and throughput figures are <b>TypeSafe's published numbers for Jev</b>, not benchmarks of this library.</p>
+      <p class="label" style="margin:26px 0 12px;color:var(--text)">Known limitations</p>
+      <ul class="feat">
+        <li>The built-in live Jev adapter hasn't been verified end to end against the real API. Mock mode is fully tested.</li>
+        <li>Presets are starting points, not certified for GDPR, HIPAA or SOC 2.</li>
+        <li>Mock mode redacts a flagged span whole, not just the sensitive words.</li>
+        <li>Streaming responses are refused, not redacted.</li>
+        <li>The vault is in-memory and lives for one call.</li>
+        <li>The bench fixture is 8 rows.</li>
+      </ul>
     </div>
     <div>
       <div class="sec-h"><span class="n">5</span><h2>Ordering information</h2><a class="aside" href={`${base}/reference/architecture`}>How it's wired · 11 →</a></div>
@@ -174,7 +205,6 @@ const npm = 'https://www.npmjs.com/package/veilgate';
         <a class="btn btn-primary" href={`${base}/guides/introduction`}>Read the introduction →</a>
       </div>
     </div>
-    <p class="fig" style="margin-top:12px">Even the accident got redacted. It is the one thing Veilgate exists to remove.</p>
   </section>
 
   <div style="max-width:1376px;margin:24px auto 0;padding:0 32px">
