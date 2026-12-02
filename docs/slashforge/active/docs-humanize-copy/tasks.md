@@ -14,7 +14,7 @@ Consumes: built CLI `apps/cli/dist/bin.js`, `examples/serve.mjs`
 
 - [x] Step 1: `pnpm -r build`; capture `node apps/cli/dist/bin.js bench apps/cli/fixtures/sample.jsonl --policy <p>` for balanced, gdpr-strict, hipaa-safe-harbor, soc2-secrets
 - [x] Step 2: start `PORT=8799 node examples/serve.mjs`; run the Alice curl; capture the response and log line; stop the server
-- [x] Step 3: check the soc2 caption claim: the soc2-secrets preset has no `direct_pii` rule, and the missed row is PII
+- [x] Step 3: check the soc2 caption claim. Finding: the preset *does* have a `direct_pii` rule; the missed row is "the VP of Sales who moved to Austin" (contextual quasi-identifier, no soc2 rule). Caption written to say that.
 - [x] Step 4: replace both listings and their captions with the captures; retitle the section `Two real runs, mock mode`
 - [x] Step 5: diff the page's numbers against the captures; the scores must match exactly
 

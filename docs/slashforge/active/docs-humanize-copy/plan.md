@@ -49,8 +49,8 @@ not even the word 'email'. Live Jev scores spans the same way."
 
 Right listing: `veilgate bench apps/cli/fixtures/sample.jsonl`, one block per preset (policy,
 precision/recall/f1, p50/p95). Caption: "8 labelled rows, mock mode, no network. The 1.00s
-mean the wiring works, not that it's accurate. soc2-secrets misses the name on purpose; it only
-looks for secrets."
+mean the wiring works, not that it's accurate. soc2-secrets misses "the VP of Sales who moved to Austin" because it has no rule for contextual
+identifiers." (The first draft said it skips names; checking the preset proved that wrong.)
 
 The soc2 claim is checked before it ships: confirm the missed row is a PII row, and that the
 soc2-secrets preset has no `direct_pii` rule. If either is false, the caption only states the
