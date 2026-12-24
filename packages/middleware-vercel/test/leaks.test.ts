@@ -1,4 +1,4 @@
-import { generateText, wrapLanguageModel } from "ai";
+import { generateText, jsonSchema, stepCountIs, tool, wrapLanguageModel } from "ai";
 import { expect, test } from "vitest";
 import {
   createRedactionMiddleware,
@@ -6,6 +6,8 @@ import {
   redactPrompt,
   UninspectableContentError,
 } from "../src/index.js";
+import { Vault } from "veilgate";
+import { rehydrateContent } from "../src/reply.js";
 
 // SSN- and card-shaped values: the local regex detects them without Jev.
 // Key names are chosen so the mock evaluator does not flag them.
@@ -177,4 +179,60 @@ test("a secret used as a key never reaches Jev", async () => {
   });
   expect(blocked).toBe(true);
   expect(calls).toBe(0);
+});
+
+const toolCall = (input: unknown) => ({ type: "tool-call", toolCallId: "9", toolName: "lookup", input: JSON.stringify(input) });
+
+test("a returned tool call carries the originals, with quotes and backslashes intact", async () => {
+  // A whole-span redaction stores the full value, quotes and backslashes included.
+  const original = 'My name is "Al" C:\\temp';
+  const { result } = await send([user(text(original))], {}, [toolCall({ note: "[REDACTED_PII_1]", n: 3 })]);
+  expect(result.toolCalls[0].input).toEqual({ note: original, n: 3 });
+});
+
+test("reply arguments without placeholders are left exactly as sent", () => {
+  const vault = new Vault();
+  vault.store(SSN, "SSN");
+  const input = '{ "n": 12345678901234567890 }';
+  const [part] = rehydrateContent([{ type: "tool-call", toolCallId: "9", toolName: "lookup", input }], vault);
+  expect(part).toMatchObject({ input });
+});
+
+test("a tool run sees originals while the model never does", async () => {
+  const seen: any[] = [];
+  const received: unknown[] = [];
+  const model: any = {
+    specificationVersion: "v4",
+    provider: "fake",
+    modelId: "fake",
+    supportedUrls: {},
+    async doGenerate(opts: any) {
+      seen.push(opts.prompt);
+      const first = seen.length === 1;
+      return {
+        content: first ? [toolCall({ id: "[REDACTED_SSN_1]" })] : [{ type: "text", text: "done [REDACTED_SSN_1]" }],
+        finishReason: { unified: first ? "tool-calls" : "stop", raw: "x" },
+        usage,
+        warnings: [],
+      };
+    },
+  };
+  const result = await generateText({
+    model: wrapLanguageModel({ model, middleware: createRedactionMiddleware() }),
+    prompt: `look up ${SSN}`,
+    stopWhen: stepCountIs(2),
+    tools: {
+      lookup: tool({
+        inputSchema: jsonSchema<{ id: string }>({ type: "object", properties: { id: { type: "string" } } }),
+        execute: async (input) => {
+          received.push(input);
+          return { id: input.id };
+        },
+      }),
+    },
+  });
+  expect(received).toEqual([{ id: SSN }]);
+  expect(seen).toHaveLength(2);
+  expect(JSON.stringify(seen)).not.toContain(SSN);
+  expect(result.text).toBe(`done ${SSN}`);
 });

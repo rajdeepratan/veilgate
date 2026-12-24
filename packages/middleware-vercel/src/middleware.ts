@@ -1,7 +1,7 @@
-import { rehydrate } from "veilgate";
 import type { LanguageModelV4Middleware } from "@ai-sdk/provider";
 import { RedactionBlockedError } from "./errors.js";
 import { redactPrompt } from "./prompt.js";
+import { rehydrateContent } from "./reply.js";
 import type { RedactPromptOptions } from "./prompt.js";
 
 export { RedactionBlockedError };
@@ -16,7 +16,8 @@ export interface RedactionMiddlewareOptions extends RedactPromptOptions {
 
 /**
  * Create a Vercel AI SDK `LanguageModelV4Middleware` that redacts PII/secrets from the prompt before
- * the model sees it and re-hydrates the model's text response. Non-streaming (`wrapGenerate`) only.
+ * the model sees it and re-hydrates the reply's text and tool-call arguments. Non-streaming
+ * (`wrapGenerate`) only.
  */
 export function createRedactionMiddleware(
   options: RedactionMiddlewareOptions = {},
@@ -31,10 +32,7 @@ export function createRedactionMiddleware(
       }
 
       const result = await model.doGenerate({ ...params, prompt });
-      const content = result.content.map((part) =>
-        part.type === "text" ? { ...part, text: rehydrate(part.text, vault) } : part,
-      );
-      return { ...result, content };
+      return { ...result, content: rehydrateContent(result.content, vault) };
     },
     // Fail closed: streaming is not supported yet, and silently passing a stream through would send
     // the UN-redacted prompt to the model. Refuse instead of leaking.
