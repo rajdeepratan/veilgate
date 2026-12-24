@@ -2,8 +2,8 @@
 name: add-middleware
 description: Add a new framework integration adapter — use when wrapping a new runtime (an MCP interceptor, a new SDK, another HTTP framework) around the veilgate core
 argument-hint: [framework-name]
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 ## Before starting
@@ -32,4 +32,5 @@ middleware, `packages/middleware-proxy` for a request gateway).
 - [ ] `tsc --noEmit` type-checks the adapter against the real framework types
 - [ ] The wrapped model/destination is asserted to receive only the redacted payload
 - [ ] A `BLOCK` and an un-inspectable stream both refuse (never a silent pass-through)
-- [ ] `pnpm -r test && pnpm -r build` green; a docs page added under `site/` and listed in `nav.ts`
+- [ ] `pnpm -r build && pnpm -r lint && pnpm -r test` green; a changeset added; a docs page added
+      under `site/` and listed in `nav.ts`

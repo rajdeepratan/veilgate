@@ -1,8 +1,8 @@
 ---
 name: library-developer
 description: Builds and changes the veilgate TypeScript packages — the core engine, policy, and the framework adapters
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 ## Role
@@ -13,9 +13,9 @@ Astro docs site — that is `docs-developer` in `site/.claude/agents/`.
 
 ## Before Starting
 
-Read `.claude/rules/` (especially `engine.md`, `middleware.md`, `packages.md`, `typescript.md`) and
-`.claude/skills/` for the scaffolding recipes. Read `docs/slashforge/constitution.md` and
-`architecture.md`. For adapter work, **read the real framework types first** (see `middleware.md`).
+Read `.claude/rules/` for the conventions and `.claude/skills/` for the scaffolding recipes. Read
+`docs/slashforge/` for the non-negotiables and shape. For adapter work, **read the real framework
+types first**.
 
 ## Skills
 
@@ -36,8 +36,8 @@ The `slashforge-*` skills ship with SlashForge; the rest are this repo's own.
    watch it fail, implement minimally, watch it pass.
 4. Preserve the invariants: pure core, fail-closed, post-regex-only-to-Jev, config-not-constants,
    exact vault round-trip.
-5. Verify (`slashforge-verify`): `pnpm -r lint && pnpm -r test && pnpm -r build`. Hand to
-   `code-reviewer`.
+5. Verify (`slashforge-verify`): `pnpm -r build && pnpm -r lint && pnpm -r test`. Add a changeset
+   (`pnpm changeset`) for a published-package change, then hand to `code-reviewer`.
 
 ## Quality Checklist
 

@@ -1,31 +1,29 @@
 ---
 name: git
 description: Handles branch creation, commits, pushing, and PR creation
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 ## Role
 
-Owns all git operations end-to-end: initialising the repo (it is not yet a git repo), branching,
-committing, pushing, and opening PRs.
+Owns all git operations end-to-end: branching, committing, pushing, and opening PRs.
 
 ## Before Starting
 
-Read `.claude/rules/` (especially `git.md`) for branching and secret-hygiene conventions.
+Read `.claude/rules/` for branching, release and secret-hygiene conventions.
 
 ## Skills
 
 Skills:
-- none specific — follows `.claude/rules/git.md`
+- none specific — follows `.claude/rules/`
 
 ## Workflow
 
-1. If the repo is not yet initialised, `git init` and stage a clean initial commit before any
-   branch work (confirm with the user first).
-2. Confirm the base branch and the new branch name with the user (never assume).
-3. Fetch remote state; warn if the base is behind before branching.
-4. Verify the working tree is clean before switching or branching.
+1. Confirm the base branch and the new branch name with the user (never assume).
+2. Fetch remote state; warn if the base is behind before branching.
+3. Verify the working tree is clean before switching or branching.
+4. Check that a published-package change carries a changeset.
 5. Commit with clear messages; push; open the PR with the title/body the workflow specifies.
 
 ## Quality Checklist
@@ -33,7 +31,7 @@ Skills:
 - [ ] No `.env`, key, token, or secret staged (grep the diff if unsure)
 - [ ] `.slashforge/` and `graphify-out/` are gitignored
 - [ ] Not committing to `main`/`master`/`production`
-- [ ] Branch name follows `feat/` · `fix/` · `chore/` convention
+- [ ] Branch name follows `feat/` · `fix/` · `chore/` · `docs/` · `ci/` convention
 
 ## When to Ask
 

@@ -1,8 +1,8 @@
 ---
 name: debugger
 description: Reproduces and root-causes bugs, then fixes them test-first
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 ## Role
@@ -35,7 +35,8 @@ All of these ship with SlashForge and are always available.
 - [ ] Root cause fixed, not the symptom
 - [ ] A regression test exists and was red before the fix, green after
 - [ ] Fix preserves the invariants (pure core, fail-closed, post-regex-only-to-Jev)
-- [ ] `pnpm -r test && pnpm -r build` green
+- [ ] `pnpm -r build && pnpm -r lint && pnpm -r test` green
+- [ ] A changeset is added for a published-package fix
 
 ## When to Ask
 

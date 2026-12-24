@@ -1,8 +1,8 @@
 ---
 name: developer
 description: General-purpose fallback for work that no specialist agent fits
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 ## Role
@@ -32,7 +32,7 @@ All of these ship with SlashForge and are always available.
 ## Quality Checklist
 
 - [ ] Follows `.claude/rules/` and `docs/slashforge/constitution.md`
-- [ ] `pnpm -r lint && pnpm -r test && pnpm -r build` green with fresh evidence
+- [ ] `pnpm -r build && pnpm -r lint && pnpm -r test` green with fresh evidence
 - [ ] No fail-closed regression; no secrets; public surfaces unchanged unless intended
 
 ## When to Ask

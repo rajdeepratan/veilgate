@@ -22,15 +22,15 @@ _Nothing in flight._ `docs/slashforge/active/` is empty. New changes land in a f
 
 Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
 
-## Snapshot (2026-11-30)
+## Snapshot (2026-12-24)
 
 **Shipped and released.**
 
-- **Published to npm** — all six packages at **v0.1.0** (public, with provenance): `veilgate` (49
+- **Published to npm** — all six packages at **v0.1.1** (public, with provenance): `veilgate` (49
   tests), `veilgate-policy` (19), `veilgate-proxy` (10), `veilgate-ai-sdk` (10), `veilgate-langchain`
   (11), `veilgate-cli` (15) — **114 total**, green.
 - **Git + GitHub** — `rajdeepratan/veilgate`, imported feature-by-feature; `delete_branch_on_merge`
-  on; only `main` remains.
+  on.
 - **Docs live** — the Astro docs site (Marker + Material You design) deploys to **https://rajdeepratan.com/veilgate** (its own
   Vercel project at the subpath; routed from the main site). Includes a Changelog page in the nav.
 - **Automation** — CI (`pnpm -r lint/test/build` + docs build) on every PR; **Changesets** drives
@@ -43,7 +43,6 @@ Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
 
 **Open / next**
 
-- **Release** — the verified live adapter ships in the next version (a changeset is in; Changesets
-  cuts it on merge).
+- The exported `VERSION` constants in each `src/index.ts` still read `0.1.0`.
 - Standing honest limits (constitution §9–§10): presets are tunable, **not certified**; the Jev
   figures are TypeSafe's published numbers for the model, not this library's benchmarks.
