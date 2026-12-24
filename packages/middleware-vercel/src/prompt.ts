@@ -1,5 +1,5 @@
-import { redact } from "veilgate";
-import type { Decision, RedactOptions, Vault } from "veilgate";
+import { redact, scanText, Vault } from "veilgate";
+import type { Decision, RedactOptions } from "veilgate";
 import type { LanguageModelV4Prompt } from "@ai-sdk/provider";
 import { collect } from "./collect.js";
 import { UninspectableContentError } from "./errors.js";
@@ -34,16 +34,33 @@ export async function redactPrompt(
     throw new UninspectableContentError(found.unreadable);
   }
 
-  // One string per item, so the key names reach the evaluator as context.
-  const items = found.slots.map((slot) => ({ [slot.label]: slot.value }));
+  // Object keys cannot be replaced without changing the shape, so a sensitive one blocks. A key
+  // the local regex matches is refused before redact(), so it never reaches Jev.
+  const keys = [...found.keys];
+  if (keys.some((key) => scanText(key).length > 0)) {
+    return {
+      prompt: found.prompt as LanguageModelV4Prompt,
+      vault: new Vault(),
+      blocked: true,
+      decisions: [],
+    };
+  }
+
+  // One string per item, so the key names reach the evaluator as context. Keys follow the values,
+  // to get the same policy check.
+  const items = [
+    ...found.slots.map((slot) => ({ [slot.label]: slot.value })),
+    ...keys.map((key) => ({ key })),
+  ];
   const result = await redact({ items }, { ...options, format: "json" });
   const output = (result.output as { items: Record<string, string>[] }).items;
   found.slots.forEach((slot, i) => slot.apply(output[i]![slot.label]!));
+  const sensitiveKey = keys.some((key, i) => output[found.slots.length + i]!.key !== key);
 
   return {
     prompt: found.prompt as LanguageModelV4Prompt,
     vault: result.vault,
-    blocked: result.blocked,
+    blocked: result.blocked || sensitiveKey,
     decisions: result.decisions,
   };
 }

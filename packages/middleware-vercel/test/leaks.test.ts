@@ -151,3 +151,30 @@ test("a block still refuses when unreadable content is allowed", async () => {
   expect(result.error?.name).toBe("RedactionBlockedError");
   expect(seen).toHaveLength(0);
 });
+
+test.each([
+  ["a name", "Alice Johnson"],
+  ["a secret", SSN],
+  // The full policy applies to field names too, so this mock-flagged one is refused.
+  ["a field called password", "password"],
+])("refuses %s used as an object key", async (_name, key) => {
+  const { result, seen } = await send(toolTurn({ type: "json", value: { [key]: 1 } }));
+  expect(result.error?.name).toBe("RedactionBlockedError");
+  expect(seen).toHaveLength(0);
+});
+
+test("a secret used as a key never reaches Jev", async () => {
+  let calls = 0;
+  const client = {
+    systemOne: async () => {
+      calls++;
+      return { answers: {} };
+    },
+  };
+  const { blocked } = await redactPrompt(toolTurn({ type: "json", value: { [SSN]: "x" } }) as never, {
+    mode: "live",
+    client,
+  });
+  expect(blocked).toBe(true);
+  expect(calls).toBe(0);
+});
