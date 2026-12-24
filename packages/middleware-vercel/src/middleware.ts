@@ -1,47 +1,37 @@
-import { rehydrate } from "veilgate";
-import type { Decision, RedactOptions } from "veilgate";
-import type { LanguageModelV2Middleware } from "@ai-sdk/provider";
+import type { LanguageModelV4Middleware } from "@ai-sdk/provider";
+import { RedactionBlockedError } from "./errors.js";
 import { redactPrompt } from "./prompt.js";
+import { rehydrateContent } from "./reply.js";
+import type { RedactPromptOptions } from "./prompt.js";
 
-/** Thrown when the redaction policy blocks a prompt; the wrapped model is never called. */
-export class RedactionBlockedError extends Error {
-  readonly decisions: Decision[];
-  constructor(decisions: Decision[]) {
-    super("prompt blocked by redaction policy");
-    this.name = "RedactionBlockedError";
-    this.decisions = decisions;
-  }
-}
-
-export interface RedactionMiddlewareOptions extends RedactOptions {
+export interface RedactionMiddlewareOptions extends RedactPromptOptions {
   /**
    * What a REROUTE_LOCAL decision does in a single-model middleware (there is no second model to
-   * reroute to): `"redact"` (default) forwards the redacted prompt; `"throw"` refuses the request.
+   * reroute to): `"throw"` (default) refuses the request, which covers a Jev failure only if the policy reroutes it;
+   * `"redact"` forwards the prompt, with rerouted spans left as they are.
    */
   onReroute?: "redact" | "throw";
 }
 
 /**
- * Create a Vercel AI SDK `LanguageModelV2Middleware` that redacts PII/secrets from the prompt before
- * the model sees it and re-hydrates the model's text response. Non-streaming (`wrapGenerate`) only.
+ * Create a Vercel AI SDK `LanguageModelV4Middleware` that redacts PII/secrets from the prompt before
+ * the model sees it and re-hydrates the reply's text and tool-call arguments. Non-streaming
+ * (`wrapGenerate`) only.
  */
 export function createRedactionMiddleware(
   options: RedactionMiddlewareOptions = {},
-): LanguageModelV2Middleware {
+): LanguageModelV4Middleware {
   return {
-    middlewareVersion: "v2",
+    specificationVersion: "v4",
     async wrapGenerate({ model, params }) {
       const { prompt, vault, blocked, decisions } = await redactPrompt(params.prompt, options);
       if (blocked) throw new RedactionBlockedError(decisions);
-      if (options.onReroute === "throw" && decisions.some((d) => d.action === "REROUTE_LOCAL")) {
+      if (options.onReroute !== "redact" && decisions.some((d) => d.action === "REROUTE_LOCAL")) {
         throw new RedactionBlockedError(decisions);
       }
 
       const result = await model.doGenerate({ ...params, prompt });
-      const content = result.content.map((part) =>
-        part.type === "text" ? { ...part, text: rehydrate(part.text, vault) } : part,
-      );
-      return { ...result, content };
+      return { ...result, content: rehydrateContent(result.content, vault) };
     },
     // Fail closed: streaming is not supported yet, and silently passing a stream through would send
     // the UN-redacted prompt to the model. Refuse instead of leaking.
