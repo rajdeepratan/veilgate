@@ -6,7 +6,7 @@ import {
   redactPrompt,
   UninspectableContentError,
 } from "../src/index.js";
-import { Vault } from "veilgate";
+import { rehydrate, Vault } from "veilgate";
 import { rehydrateContent } from "../src/reply.js";
 
 // SSN- and card-shaped values: the local regex detects them without Jev.
@@ -332,4 +332,29 @@ test("binary data inside a tool result is refused", async () => {
   const value = { blob: Buffer.from(SSN) };
   const error = await redactPrompt(toolTurn({ type: "json", value }) as never).catch((e) => e);
   expect(error).toBeInstanceOf(UninspectableContentError);
+});
+
+test.each([
+  ["a PDF", file(PNG, "application/pdf")],
+  ["a file URL", file(new URL("https://example.com/a.txt"), "text/plain")],
+  ["an unknown part", { type: "hologram", data: "x" }],
+])('onUninspectable: "allow" leaves %s as it was', async (_name, part) => {
+  const { prompt } = await redactPrompt([user(text(SSN), part)] as never, { onUninspectable: "allow" });
+  const content = (prompt as any)[0].content;
+  expect(content[0].text).toBe("[REDACTED_SSN_1]");
+  expect(content[1]).toEqual(part);
+});
+
+test("the vault restores every redacted value in a structured prompt", async () => {
+  const input = [
+    user(text(SSN), file({ type: "text", text: `id 123-45-6780` }, "text/plain")),
+    call({ rows: [{ id: "My name is Alice Johnson.", n: CARD }] }),
+  ];
+  const { prompt, vault } = await redactPrompt(input as never);
+  const out = prompt as any;
+  expect(rehydrate(out[0].content[0].text, vault)).toBe(SSN);
+  expect(rehydrate(out[0].content[1].data.text, vault)).toBe("id 123-45-6780");
+  const row = out[1].content[0].input.rows[0];
+  expect(rehydrate(row.id, vault)).toBe("My name is Alice Johnson.");
+  expect(rehydrate(row.n, vault)).toBe(String(CARD));
 });

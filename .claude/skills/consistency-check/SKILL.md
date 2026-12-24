@@ -17,8 +17,8 @@ grep or a command — run them, don't eyeball.
 
 ## 1. Facts match the code
 
-- **Test counts.** `pnpm -r test` → core 49 · policy 19 · proxy 10 · ai-sdk 49 · langchain 11 ·
-  cli 15 = **153**. The README packages table, the docs package stamps (`site/src/nav.ts` `tests`),
+- **Test counts.** `pnpm -r test` → core 49 · policy 19 · proxy 10 · ai-sdk 53 · langchain 11 ·
+  cli 15 = **157**. The README packages table, the docs package stamps (`site/src/nav.ts` `tests`),
   the docs package pages ("**N tests.**"), the home "Ordering information" table, and
   `docs/slashforge/status.md` must all cite the same numbers. If a count changed, update every surface.
 - **Package names.** `node -e "..."` each `package.json` `name` must match the README table and the

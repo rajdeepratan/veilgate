@@ -6,7 +6,7 @@ description: Vercel AI SDK middleware that redacts PII and secrets from prompts,
 <div class="pkgline"><span class="tag">peer · <b>ai</b> v7+</span></div>
 
 `veilgate-ai-sdk` is a `LanguageModelV4Middleware` for the Vercel AI SDK.
-**49 tests.**
+**53 tests.**
 
 ```bash title="terminal"
 npm install veilgate-ai-sdk
