@@ -12,6 +12,6 @@ Command for every `proven` row: `pnpm --filter veilgate-ai-sdk test` (78 passed)
 | Redacted numbers and sensitive object keys behave as described | "redacts a number…", "refuses … used as an object key", "a secret used as a key never reaches Jev" | proven | |
 | The vault round-trips every value; the input is unchanged | "the vault restores every redacted value…", "the input is never mutated" | proven | |
 | `packages/vercel.md` describes the behaviour and the option | `site/src/content/docs/packages/vercel.md`, "What is inspected" | read | |
-| Minor changeset; build, lint and tests pass | `.changeset/inspect-all-prompt-content.md`; `pnpm -r build`, `lint`, `test` (183) and site build exit 0 | proven | |
-| Reroute decisions and Jev failures refuse by default | "refuses by default when …", `onReroute: "redact"` forwards | proven | |
-| An old placeholder never resolves to a new value | "an old placeholder in history…"; core "a placeholder already in the payload is never reused" (50 passed) | proven | |
+| Minor changeset; build, lint and tests pass | `.changeset/inspect-all-prompt-content.md`; `pnpm -r build`, `lint`, `test` (187) and site build exit 0 | proven | |
+| Reroute decisions refuse by default (a Jev failure only where the policy reroutes it) | "refuses by default when …", `onReroute: "redact"` forwards | proven | |
+| An old placeholder never resolves to a new value | "an old placeholder in history…"; core "a placeholder already in the payload is never reused" (54 passed) | proven | |

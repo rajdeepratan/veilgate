@@ -7,7 +7,7 @@ import type { RedactPromptOptions } from "./prompt.js";
 export interface RedactionMiddlewareOptions extends RedactPromptOptions {
   /**
    * What a REROUTE_LOCAL decision does in a single-model middleware (there is no second model to
-   * reroute to): `"throw"` (default) refuses the request, which also covers a Jev failure;
+   * reroute to): `"throw"` (default) refuses the request, which covers a Jev failure only if the policy reroutes it;
    * `"redact"` forwards the prompt, with rerouted spans left as they are.
    */
   onReroute?: "redact" | "throw";

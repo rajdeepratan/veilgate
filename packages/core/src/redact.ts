@@ -35,10 +35,9 @@ export async function redact(
   const vault = new Vault();
   const decisions: Decision[] = [];
   const workingText = new Map<string, string>();
-  for (const span of spans) {
-    workingText.set(span.id, span.text);
-    vault.reserve(span.text);
-  }
+  // The whole payload, so placeholders in keys and unscanned fields are reserved too.
+  vault.reserve(typeof payload === "string" ? payload : JSON.stringify(payload));
+  for (const span of spans) workingText.set(span.id, span.text);
 
   // Stage 1: deterministic regex fast-path — redact matched substrings in place.
   let regexRedactions = 0;

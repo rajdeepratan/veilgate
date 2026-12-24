@@ -9,8 +9,9 @@ redacted.
 
 **Behaviour changes:**
 
-- A `REROUTE_LOCAL` decision now refuses the request (`onReroute` defaults to `"throw"`), so a Jev
-  failure no longer sends the prompt on. Set `onReroute: "redact"` for the old behaviour. In mock
+- A `REROUTE_LOCAL` decision now refuses the request (`onReroute` defaults to `"throw"`). This
+  covers a Jev failure only under policies that reroute it (not `soc2-secrets`).
+  Set `onReroute: "redact"` for the old behaviour. In mock
   mode this refuses some ordinary phrases, such as "the capital of France".
 - Content that cannot be read (images, PDFs, binary media, file URLs and references, unknown parts)
   now throws `UninspectableContentError`. Set `onUninspectable: "allow"` to forward it unchanged.

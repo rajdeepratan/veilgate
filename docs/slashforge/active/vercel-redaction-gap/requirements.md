@@ -31,7 +31,10 @@ argument. This breaks constitution §2 (fail closed) in a published package (0.1
 ## Constraints & out of scope
 - ~~No change to the core package.~~ Changed after review: core no longer reuses a placeholder number
   that is already written in the payload.
-- Added after review: `onReroute` defaults to `"throw"`, so reroutes and Jev failures refuse.
+- Added after review: `onReroute` defaults to `"throw"`, so reroutes refuse. A Jev failure refuses only
+  under policies that reroute it; `soc2-secrets` still lets the text through (core behaviour, follow-up).
+- Known gap: the LangChain adapter does not pass `tool_calls` to core, so placeholders there are not
+  reserved.
 - Ships as a minor release (0.2.0, all six packages), because requests with images now fail by default.
 - Out of scope: streaming (it stays refused), the LangChain and proxy adapters, email detection in the
   local regex, and `providerOptions`, which stays uninspected.

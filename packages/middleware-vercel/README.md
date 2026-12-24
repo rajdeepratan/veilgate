@@ -47,7 +47,7 @@ const { text } = await generateText({
 | Option | Values | Default | Meaning |
 |--------|--------|---------|---------|
 | `onUninspectable` | `"throw"` \| `"allow"` | `"throw"` | what unreadable content does; `"allow"` forwards it unchanged and uninspected. A tool value with no JSON form (binary data, BigInt, cycles) is refused either way |
-| `onReroute` | `"throw"` | `"redact"` | `"throw"` | what a `REROUTE_LOCAL` decision does (there is no second model here). `"throw"` refuses the request, which also covers a Jev failure in live mode; `"redact"` forwards it with rerouted text **as it is** |
+| `onReroute` | `"throw"` \| `"redact"` | `"throw"` | what a `REROUTE_LOCAL` decision does (there is no second model here). `"throw"` refuses the request; `"redact"` forwards it with rerouted text **as it is**. A Jev failure in live mode is refused only if your policy reroutes it: `soc2-secrets` and narrow custom policies do not |
 
 ## Limitations
 

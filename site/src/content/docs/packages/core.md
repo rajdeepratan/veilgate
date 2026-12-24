@@ -5,7 +5,7 @@ description: The Veilgate core engine — the redact() and rehydrate() API, the 
 
 `veilgate` is the core engine: chunker, regex fast-path, Jev adapter + mock,
 priority-ordered policy engine, reversible vault, and the `redact()` / `rehydrate()` entry
-points. **50 tests.**
+points. **54 tests.**
 
 ```bash title="terminal"
 npm install veilgate

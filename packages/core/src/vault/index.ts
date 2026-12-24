@@ -12,7 +12,7 @@ export class Vault {
    * under one that an earlier conversation used.
    */
   reserve(text: string): void {
-    for (const [, type, digits] of text.matchAll(/\[REDACTED_([A-Z0-9_]+)_(\d{1,9})\]/g)) {
+    for (const [, type, digits] of text.matchAll(/\[REDACTED_([^\[\]]+)_(\d{1,9})\]/g)) {
       this.counters.set(type!, Math.max(this.counters.get(type!) ?? 0, Number(digits)));
     }
   }

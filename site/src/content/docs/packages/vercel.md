@@ -56,9 +56,14 @@ types.
 ## Reroute decisions
 
 A `REROUTE_LOCAL` decision means "keep this off the cloud", and a single-model middleware has no
-local model to send it to. The request is refused with `RedactionBlockedError`, which also covers a
-Jev failure in live mode. Set `onReroute: "redact"` to forward it instead; rerouted text then goes
-out as it is.
+local model to send it to. The request is refused with `RedactionBlockedError`. Set
+`onReroute: "redact"` to forward it instead; rerouted text then goes out as it is.
+
+:::caution[A Jev failure is not always refused]
+When Jev fails in live mode, the prompt is refused only if the policy turns the fallback scores into
+a reroute. `balanced`, `gdpr-strict` and `hipaa-safe-harbor` do. `soc2-secrets`, and custom policies
+without a low-threshold rule, allow the text through.
+:::
 
 :::note[Mock mode is coarse]
 The offline evaluator treats phrases shaped like "the capital of France" as identifying context, so

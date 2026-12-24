@@ -48,3 +48,26 @@ test("a placeholder already in the payload is never reused", async () => {
   expect(first!.content).toBe("new number [REDACTED_SSN_2]");
   expect(rehydrate(second!.content, vault)).toBe("the earlier one was [REDACTED_SSN_1]");
 });
+
+test.each([
+  ["a custom placeholder type", "pii", "noted [REDACTED_pii_7]"],
+  ["a type with a hyphen", "Health-Data", "noted [REDACTED_Health-Data_7]"],
+])("reserves %s", (_name, type, text) => {
+  const vault = new Vault();
+  vault.reserve(text);
+  expect(vault.store("x", type)).toBe(`[REDACTED_${type}_8]`);
+});
+
+test.each([
+  ["a JSON object key", { "[REDACTED_SSN_1]": "prev", now: "987-65-4321" }, "json"],
+  [
+    "an unscanned chat field",
+    [{ role: "assistant", content: "987-65-4321", tool_calls: [{ arguments: "[REDACTED_SSN_1]" }] }],
+    "chat",
+  ],
+] as const)("does not reuse a placeholder found in %s", async (_name, payload, format) => {
+  const { redact } = await import("../src/redact.js");
+  const { vault } = await redact(payload as never, { format });
+  expect(vault.get("[REDACTED_SSN_1]")).toBeUndefined();
+  expect(vault.get("[REDACTED_SSN_2]")).toBe("987-65-4321");
+});
