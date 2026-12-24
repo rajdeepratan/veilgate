@@ -1,6 +1,11 @@
 import { generateText, wrapLanguageModel } from "ai";
 import { expect, test } from "vitest";
-import { createRedactionMiddleware, redactPrompt } from "../src/index.js";
+import {
+  createRedactionMiddleware,
+  RedactionBlockedError,
+  redactPrompt,
+  UninspectableContentError,
+} from "../src/index.js";
 
 // SSN- and card-shaped values: the local regex detects them without Jev.
 // Key names are chosen so the mock evaluator does not flag them.
@@ -81,4 +86,68 @@ test("redacts reasoning and approval reasons", async () => {
     ] as never,
   );
   expect(JSON.stringify(prompt)).not.toContain(SSN);
+});
+
+const b64 = (value: string) => Buffer.from(value).toString("base64");
+const unb64 = (value: string) => Buffer.from(value, "base64").toString("utf8");
+const file = (data: unknown, mediaType: string, filename?: string) => ({ type: "file", data, mediaType, filename });
+
+test.each([
+  ["a base64 text file", file(b64(`id ${SSN}`), "text/plain")],
+  ["a JSON file in bytes", file(new TextEncoder().encode(`{"id":"${SSN}"}`), "application/json")],
+])("redacts %s", async (_name, part) => {
+  const { seen } = await send([user(part)]);
+  const data = seen[0][0].content[0].data.data;
+  const decoded = typeof data === "string" ? unb64(data) : new TextDecoder().decode(data);
+  expect(decoded).toContain("[REDACTED_SSN_1]");
+  expect(decoded).not.toContain(SSN);
+});
+
+test("redacts an inline text file and a file name", async () => {
+  const { seen } = await send([user(file({ type: "text", text: SSN }, "text/plain", `${SSN}.txt`))]);
+  expect(seen).toHaveLength(1);
+  expect(JSON.stringify(seen)).not.toContain(SSN);
+});
+
+const PNG = b64("not really a png");
+const unreadable: [string, any][] = [
+  ["an image", file(PNG, "image/png")],
+  ["a PDF", file(PNG, "application/pdf")],
+  ["a file URL", file(new URL("https://example.com/a.txt"), "text/plain")],
+  ["a text file that is not UTF-8", file(new Uint8Array([0xff, 0xfe, 0x00]), "text/plain")],
+];
+
+test.each(unreadable)("refuses %s without calling the model", async (_name, part) => {
+  const { result, seen } = await send([user(text("look"), part)]);
+  expect(result.error?.name).toBe("UninspectableContentError");
+  expect(result.error).toBeInstanceOf(RedactionBlockedError);
+  expect(seen).toHaveLength(0);
+});
+
+test.each([
+  // The SDK rejects bad base64 itself, so this is only reachable through redactPrompt.
+  ["a text file that is not base64", { role: "user", content: [file({ type: "data", data: "not base64!" }, "text/plain")] }],
+  ["a provider file reference", { role: "user", content: [file({ type: "reference", reference: { x: "f" } }, "text/plain")] }],
+  ["a custom part", { role: "assistant", content: [{ type: "custom", kind: "a.b" }] }],
+  ["an unknown part", { role: "user", content: [{ type: "hologram", data: SSN }] }],
+  ["an unknown tool output", { role: "tool", content: [{ type: "tool-result", output: { type: "hologram" } }] }],
+])("redactPrompt refuses %s, naming no content", async (_name, message) => {
+  const error = await redactPrompt([message] as never).catch((e) => e);
+  expect(error).toBeInstanceOf(UninspectableContentError);
+  expect(error.message).not.toContain(SSN);
+});
+
+test('onUninspectable: "allow" forwards unreadable content and still redacts the rest', async () => {
+  const { seen } = await send([user(text(SSN), file(PNG, "image/png"))], { onUninspectable: "allow" });
+  expect(seen[0][0].content[0].text).toBe("[REDACTED_SSN_1]");
+  expect(seen[0][0].content[1].data.data).toBe(PNG);
+});
+
+test("a block still refuses when unreadable content is allowed", async () => {
+  const { result, seen } = await send(
+    [user(text("the admin password is hunter2"), file(PNG, "image/png"))],
+    { onUninspectable: "allow" },
+  );
+  expect(result.error?.name).toBe("RedactionBlockedError");
+  expect(seen).toHaveLength(0);
 });

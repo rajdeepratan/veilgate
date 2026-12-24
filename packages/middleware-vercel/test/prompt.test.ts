@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { rehydrate } from "veilgate";
 import { redactPrompt } from "../src/prompt.js";
 
-test("redacts text parts across messages and preserves non-text parts", async () => {
+test("redacts text parts across messages and forwards allowed binary parts unchanged", async () => {
   const prompt = [
     { role: "system", content: "You are helpful." },
     {
@@ -13,7 +13,9 @@ test("redacts text parts across messages and preserves non-text parts", async ()
       ],
     },
   ];
-  const { prompt: out, vault, blocked } = await redactPrompt(prompt as never, {});
+  const { prompt: out, vault, blocked } = await redactPrompt(prompt as never, {
+    onUninspectable: "allow",
+  });
   expect(blocked).toBe(false);
   const userParts = (out as never as { content: { type: string; text?: string }[] }[])[1]!.content;
   expect(userParts[0]!.text).toContain("[REDACTED_PII");

@@ -1,19 +1,12 @@
 import { rehydrate } from "veilgate";
-import type { Decision, RedactOptions } from "veilgate";
 import type { LanguageModelV4Middleware } from "@ai-sdk/provider";
+import { RedactionBlockedError } from "./errors.js";
 import { redactPrompt } from "./prompt.js";
+import type { RedactPromptOptions } from "./prompt.js";
 
-/** Thrown when the redaction policy blocks a prompt; the wrapped model is never called. */
-export class RedactionBlockedError extends Error {
-  readonly decisions: Decision[];
-  constructor(decisions: Decision[]) {
-    super("prompt blocked by redaction policy");
-    this.name = "RedactionBlockedError";
-    this.decisions = decisions;
-  }
-}
+export { RedactionBlockedError };
 
-export interface RedactionMiddlewareOptions extends RedactOptions {
+export interface RedactionMiddlewareOptions extends RedactPromptOptions {
   /**
    * What a REROUTE_LOCAL decision does in a single-model middleware (there is no second model to
    * reroute to): `"redact"` (default) forwards the redacted prompt; `"throw"` refuses the request.

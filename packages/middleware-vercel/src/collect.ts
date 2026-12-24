@@ -12,32 +12,59 @@ export interface Collected {
   slots: Slot[];
   /** Every distinct object key found inside structured values. */
   keys: Set<string>;
+  /** The kinds of content that cannot be read. */
+  unreadable: string[];
 }
 
 type Holder = Record<string, unknown>;
 
+const TEXT_MEDIA = /^(text(\/.*)?|application\/json|[^/]+\/[^/]+\+json)$/;
+const BASE64 = /^[A-Za-z0-9+/_-]*={0,2}$/;
+
 const isObject = (value: unknown): value is Holder =>
   value !== null && typeof value === "object" && !Array.isArray(value);
+
+const isPlain = (value: unknown): value is Holder => {
+  if (!isObject(value)) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
 
 /** Plain objects and arrays are copied; URLs, byte arrays and the like are shared, never written. */
 function copy(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(copy);
-  if (!isObject(value)) return value;
-  const proto = Object.getPrototypeOf(value);
-  if (proto !== Object.prototype && proto !== null) return value;
+  if (!isPlain(value)) return value;
   return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, copy(v)]));
 }
 
-/** Gather everything readable in a v4 prompt. */
+/** The UTF-8 text of base64 or byte data, or undefined when it is not clean text. */
+function decode(data: unknown): string | undefined {
+  let bytes: Uint8Array;
+  if (data instanceof Uint8Array) bytes = data;
+  else if (typeof data === "string" && BASE64.test(data.replace(/\s/g, ""))) {
+    bytes = Buffer.from(data, "base64");
+  } else return undefined;
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    // NUL means binary or UTF-16, which the detectors would read straight past.
+    return text.includes("\0") ? undefined : text;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Gather everything readable in a v4 prompt, and name what is not. */
 export function collect(input: unknown): Collected {
   const prompt = copy(input);
   const slots: Slot[] = [];
   const keys = new Set<string>();
+  const unreadable: string[] = [];
 
   const string = (holder: Holder, prop: string): void => {
     const value = holder[prop];
-    if (typeof value !== "string") return;
-    slots.push({ label: prop, value, apply: (redacted) => (holder[prop] = redacted) });
+    if (typeof value === "string") {
+      slots.push({ label: prop, value, apply: (redacted) => (holder[prop] = redacted) });
+    } else if (value !== undefined) unreadable.push(prop);
   };
 
   /** Any JSON value: strings and numbers become slots, object keys are recorded. */
@@ -55,16 +82,47 @@ export function collect(input: unknown): Collected {
       });
     } else if (Array.isArray(value)) {
       value.forEach((_, i) => json(value as unknown as Holder, String(i), label));
-    } else if (isObject(value)) {
+    } else if (isPlain(value)) {
       for (const key of Object.keys(value)) {
         keys.add(key);
         json(value, key, key);
       }
+    } else if (value !== null && value !== undefined && typeof value !== "boolean") {
+      unreadable.push("value");
     }
   };
 
+  const file = (item: Holder): void => {
+    if (item.filename !== undefined) string(item, "filename");
+    const mediaType = String(item.mediaType ?? "");
+    const tagged = isPlain(item.data) ? item.data : undefined;
+    if (tagged?.type === "text") return string(tagged, "text");
+
+    // The SDK tags file data; a direct `redactPrompt` caller may pass the bytes themselves.
+    const holder = tagged?.type === "data" ? tagged : item;
+    const data = holder.data;
+    const textual = TEXT_MEDIA.test(mediaType.split(";")[0]!.trim().toLowerCase());
+    const text = textual ? decode(data) : undefined;
+    if (text === undefined) {
+      unreadable.push(`file (${mediaType})`);
+      return;
+    }
+    slots.push({
+      label: "file",
+      value: text,
+      apply: (redacted) => {
+        if (redacted === text) return;
+        const bytes = Buffer.from(redacted, "utf8");
+        holder.data = typeof data === "string" ? bytes.toString("base64") : new Uint8Array(bytes);
+      },
+    });
+  };
+
   const output = (result: unknown): void => {
-    if (!isObject(result)) return;
+    if (!isObject(result)) {
+      unreadable.push("tool output");
+      return;
+    }
     switch (result.type) {
       case "text":
       case "error-text":
@@ -75,30 +133,39 @@ export function collect(input: unknown): Collected {
       case "execution-denied":
         return string(result, "reason");
       case "content":
-        for (const item of result.value as unknown[]) part(item);
+        if (Array.isArray(result.value)) return result.value.forEach(part);
     }
+    unreadable.push(`tool output (${String(result.type)})`);
   };
 
   const part = (item: unknown): void => {
-    if (!isObject(item)) return;
+    if (!isObject(item)) {
+      unreadable.push("part");
+      return;
+    }
     switch (item.type) {
       case "text":
       case "reasoning":
         return string(item, "text");
+      case "file":
+      case "reasoning-file":
+        return file(item);
       case "tool-call":
         return json(item, "input", "input");
       case "tool-result":
         return output(item.output);
       case "tool-approval-response":
         return string(item, "reason");
+      default:
+        unreadable.push(String(item.type));
     }
   };
 
   for (const message of prompt as unknown[]) {
-    if (!isObject(message)) continue;
-    if (typeof message.content === "string") string(message, "content");
-    else if (Array.isArray(message.content)) message.content.forEach(part);
+    if (isObject(message) && typeof message.content === "string") string(message, "content");
+    else if (isObject(message) && Array.isArray(message.content)) message.content.forEach(part);
+    else unreadable.push("message");
   }
 
-  return { prompt, slots, keys };
+  return { prompt, slots, keys, unreadable };
 }
