@@ -33,7 +33,7 @@ const { text } = await generateText({
 
 - **Redacted:** system and text parts, reasoning, tool-call inputs, tool results, denial and approval
   reasons, text and JSON files, file names. The reply's text and tool-call arguments are re-hydrated.
-- **Refused** with `UninspectableContentError`: images, PDFs, other binary media, file URLs and
+- **Refused** with `UninspectableContentError`: images, PDFs, other binary media, non-UTF-8 text, file URLs and
   references, custom and unknown parts.
 - **Refused** with `RedactionBlockedError`: a `BLOCK` decision, or a sensitive object key.
 - **Not inspected:** `providerOptions`, tool definitions, tool names, call and approval ids, and

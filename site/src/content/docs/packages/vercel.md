@@ -6,7 +6,7 @@ description: Vercel AI SDK middleware that redacts PII and secrets from prompts,
 <div class="pkgline"><span class="tag">peer · <b>ai</b> v7+</span></div>
 
 `veilgate-ai-sdk` is a `LanguageModelV4Middleware` for the Vercel AI SDK.
-**69 tests.**
+**74 tests.**
 
 ```bash title="terminal"
 npm install veilgate-ai-sdk
@@ -42,7 +42,7 @@ values. Reasoning in the reply keeps its placeholders.
 | System and text parts, reasoning | Redacted |
 | Tool-call inputs, tool results, denial and approval reasons | Redacted, in their JSON form |
 | Text and JSON files (`text/*`, `application/json`, `+json`), file names | Redacted |
-| Images, PDFs, audio, other binary media, XML or YAML sent as `application/*` | Refused |
+| Images, PDFs, audio, other binary media, text that is not clean UTF-8, XML or YAML sent as `application/*` | Refused |
 | File URLs, provider file references, custom or unknown parts | Refused |
 
 A refusal throws `UninspectableContentError`, and the model is never called. To forward that
@@ -62,6 +62,10 @@ replaced without changing the shape of the data, so a sensitive one refuses the 
 This includes ordinary field names that a policy flags, such as `password` or `patient`. When the
 local regex matches a key, the `RedactionBlockedError` carries no `decisions`.
 :::
+
+A value written straight after an escaped line break inside a string that itself holds JSON, such as
+`JSON.stringify` output returned as a `text` tool result, can be missed by the local regex. Return
+objects as `json` results so their values are read directly.
 
 A number that is redacted becomes a placeholder string. It is restored as a string, so a tool with
 a numeric input schema may reject it.

@@ -70,15 +70,16 @@ function decode(data: unknown): string | undefined {
 
 /**
  * JSON written with \u escapes hides text from the detectors. They are decoded in place, without
- * parsing, so what is scanned keeps every byte of what was sent.
+ * parsing. A space follows each escaped line break or tab, so it does not run into the next value.
  */
 function unescaped(text: string): string {
   return text.replace(/\\(?:u([0-9a-fA-F]{4})|[^])/g, (match, hex: string | undefined) => {
-    if (!hex) return match;
+    if (!hex) return /[bfnrt]/.test(match[1]!) ? `${match} ` : match;
     const code = parseInt(hex, 16);
     // Control characters, quotes, backslashes and surrogates stay escaped.
     const keep = code < 0x20 || code === 0x22 || code === 0x5c || (code >= 0xd800 && code <= 0xdfff);
-    return keep ? match : String.fromCharCode(code);
+    if (!keep) return String.fromCharCode(code);
+    return code < 0x20 ? `${match} ` : match;
   });
 }
 
@@ -138,6 +139,12 @@ export function collect(input: unknown): Collected {
     if (item.filename !== undefined) string(item, "filename");
     const mediaType = String(item.mediaType ?? "");
     const tagged = isPlain(item.data) ? item.data : undefined;
+    // Any other object could wrap readable text.
+    const opaque = item.data instanceof Uint8Array || item.data instanceof ArrayBuffer || item.data instanceof URL;
+    if (isObject(item.data) && !tagged && !opaque) {
+      uncheckable.push("file data");
+      return;
+    }
     const base = mediaType.split(";")[0]!.trim().toLowerCase();
     const isJson = /json$/.test(base);
     if (tagged?.type === "text") {

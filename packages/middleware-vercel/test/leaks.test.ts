@@ -438,3 +438,16 @@ test("an escaped backslash is not decoded", async () => {
   const { seen } = await send([user(file(b64(body), "application/json"))]);
   expect(unb64(seen[0][0].content[0].data.data)).toBe(`{"a":"\\\\u0031","b":"[REDACTED_SSN_1]"}`);
 });
+
+test.each(["\\n", "\\t", "\\r", "\\u000a"])("redacts a JSON file value right after %s", async (escape) => {
+  const { seen } = await send([user(file(b64(`{"a":"ref${escape}${SSN}"}`), "application/json"))]);
+  const sent = unb64(seen[0][0].content[0].data.data);
+  expect(sent).toContain("[REDACTED_SSN_1]");
+  expect(sent).not.toContain(SSN);
+});
+
+test('"allow" still refuses file data that is a class instance', async () => {
+  const part = file(new Wrapped({ type: "text", text: SSN }), "text/plain");
+  const error = await redactPrompt([user(part)] as never, { onUninspectable: "allow" }).catch((e) => e);
+  expect(error).toBeInstanceOf(UninspectableContentError);
+});

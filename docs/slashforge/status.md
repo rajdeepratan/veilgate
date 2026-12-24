@@ -27,8 +27,8 @@ Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
 **Shipped and released.**
 
 - **Published to npm** — all six packages at **v0.1.1** (public, with provenance): `veilgate` (49
-  tests), `veilgate-policy` (19), `veilgate-proxy` (10), `veilgate-ai-sdk` (69), `veilgate-langchain`
-  (11), `veilgate-cli` (15) — **173 total**, green.
+  tests), `veilgate-policy` (19), `veilgate-proxy` (10), `veilgate-ai-sdk` (74), `veilgate-langchain`
+  (11), `veilgate-cli` (15) — **178 total**, green.
 - **Git + GitHub** — `rajdeepratan/veilgate`, imported feature-by-feature; `delete_branch_on_merge`
   on.
 - **Docs live** — the Astro docs site (Marker + Material You design) deploys to **https://rajdeepratan.com/veilgate** (its own
