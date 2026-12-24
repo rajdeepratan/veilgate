@@ -15,8 +15,8 @@ delegate the decision to `veilgate`. They add nothing to the redaction logic.
 Before writing or changing an adapter, read the installed framework's actual types — do not code
 against remembered APIs. These were real bugs avoided during the build:
 
-- `veilgate-ai-sdk`: `@ai-sdk/provider` v7 — `wrapGenerate` receives `{ doGenerate, doStream, params,
-  model }`; the prompt is messages with text/file parts; a result is `content: Array<{type,...}>`.
+- `veilgate-ai-sdk`: `ai` v7 (`@ai-sdk/provider` v4) — `wrapGenerate` receives `{ doGenerate, doStream, params,
+  model }`; the prompt is messages with text, file, reasoning and tool parts; a result is `content: Array<{type,...}>`.
 - `veilgate-langchain`: `@langchain/core` v0.3 — `MessageContent = string | MessageContentComplex[]`,
   `{type:'text',text}` parts, compose with `RunnableLambda.from`.
 
