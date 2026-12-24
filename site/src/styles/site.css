@@ -238,6 +238,8 @@ body:has(.vg.dark){background:#141315}
 .censor .cb{position:absolute;left:-2px;right:-2px;top:6%;bottom:2%;border-radius:4px;background:var(--bar);animation:vg-censor .5s cubic-bezier(.2,0,0,1) both;animation-delay:var(--d,.6s)}
 @keyframes vg-censor{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .listing{background:var(--md-inverse-surface);color:var(--md-inverse-on-surface);border-radius:16px}
+.listing:has(> pre){display:flex;flex-direction:column;overflow:hidden}
+.listing > pre{flex:1}
 .listing pre{margin:0;padding:18px 20px 20px;overflow-x:auto;font-family:"Martian Mono",monospace;font-size:12px;line-height:1.9;letter-spacing:-.02em}
 .listing .lbl{display:inline-block;min-width:17ch;font-weight:600}
 .listing .dim{color:#a3a0a4}
