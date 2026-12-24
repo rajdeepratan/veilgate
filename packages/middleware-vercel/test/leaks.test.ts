@@ -398,3 +398,43 @@ test("a class-instance message is refused and left unchanged", async () => {
   expect(error).toBeInstanceOf(UninspectableContentError);
   expect(message.content).toBe(SSN);
 });
+
+class Wrapped {
+  constructor(fields: object) {
+    Object.assign(this, fields);
+  }
+}
+
+test.each([
+  ["message", new Wrapped({ role: "user", content: SSN })],
+  ["part", { role: "user", content: [new Wrapped({ type: "text", text: SSN })] }],
+  ["tool output", { role: "tool", content: [{ type: "tool-result", output: new Wrapped({ type: "text", value: SSN }) }] }],
+  ["non-string text", { role: "user", content: [{ type: "text", text: [SSN] }] }],
+  ["content output that is not a list", { role: "tool", content: [{ type: "tool-result", output: { type: "content", value: SSN } }] }],
+])('"allow" still refuses a malformed %s', async (_name, message) => {
+  const error = await redactPrompt([message] as never, { onUninspectable: "allow" }).catch((e) => e);
+  expect(error).toBeInstanceOf(UninspectableContentError);
+});
+
+const ESC = "\\u0031\\u0032\\u0033-45-6789";
+test.each([
+  ["a duplicated key", `{"a":"${SSN}","a":"\\u0078"}`],
+  ["a long number beside it", `{"n":12345678901234567890,"a":"${ESC}"}`],
+  ["JSON that does not parse", `{"a":"${ESC}",`],
+])("redacts an escaped JSON file with %s", async (_name, body) => {
+  const { seen } = await send([user(file(b64(body), "application/json"))]);
+  const sent = unb64(seen[0][0].content[0].data.data);
+  expect(sent).toContain("[REDACTED_SSN_1]");
+  expect(sent).not.toContain(SSN);
+});
+
+test("redacts escapes in an inline JSON file", async () => {
+  const { prompt } = await redactPrompt([user(file({ type: "text", text: `{"a":"${ESC}"}` }, "application/json"))] as never);
+  expect((prompt as any)[0].content[0].data.text).toBe(`{"a":"[REDACTED_SSN_1]"}`);
+});
+
+test("an escaped backslash is not decoded", async () => {
+  const body = `{"a":"\\\\u0031","b":"${SSN}"}`;
+  const { seen } = await send([user(file(b64(body), "application/json"))]);
+  expect(unb64(seen[0][0].content[0].data.data)).toBe(`{"a":"\\\\u0031","b":"[REDACTED_SSN_1]"}`);
+});

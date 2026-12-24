@@ -14,7 +14,7 @@ export interface Collected {
   keys: Set<string>;
   /** The kinds of content that cannot be read. */
   unreadable: string[];
-  /** Structures that cannot be walked, so their keys cannot be checked. Never forwarded. */
+  /** Malformed or unwalkable structures, which could hide readable text. Never forwarded. */
   uncheckable: string[];
 }
 
@@ -68,14 +68,18 @@ function decode(data: unknown): string | undefined {
   }
 }
 
-/** JSON written with \u escapes hides text from the detectors, so it is rewritten without them. */
+/**
+ * JSON written with \u escapes hides text from the detectors. They are decoded in place, without
+ * parsing, so what is scanned keeps every byte of what was sent.
+ */
 function unescaped(text: string): string {
-  if (!text.includes("\\u")) return text;
-  try {
-    return JSON.stringify(JSON.parse(text));
-  } catch {
-    return text;
-  }
+  return text.replace(/\\(?:u([0-9a-fA-F]{4})|[^])/g, (match, hex: string | undefined) => {
+    if (!hex) return match;
+    const code = parseInt(hex, 16);
+    // Control characters, quotes, backslashes and surrogates stay escaped.
+    const keep = code < 0x20 || code === 0x22 || code === 0x5c || (code >= 0xd800 && code <= 0xdfff);
+    return keep ? match : String.fromCharCode(code);
+  });
 }
 
 /** Gather everything readable in a v4 prompt, and name what is not. */
@@ -90,7 +94,7 @@ export function collect(input: unknown): Collected {
     const value = holder[prop];
     if (typeof value === "string") {
       slots.push({ label: prop, value, apply: (redacted) => (holder[prop] = redacted) });
-    } else if (value !== undefined) unreadable.push(prop);
+    } else if (value !== undefined) uncheckable.push(prop);
   };
 
   /** Any JSON value: strings and numbers become slots, object keys are recorded. */
@@ -134,15 +138,27 @@ export function collect(input: unknown): Collected {
     if (item.filename !== undefined) string(item, "filename");
     const mediaType = String(item.mediaType ?? "");
     const tagged = isPlain(item.data) ? item.data : undefined;
-    if (tagged?.type === "text") return string(tagged, "text");
+    const base = mediaType.split(";")[0]!.trim().toLowerCase();
+    const isJson = /json$/.test(base);
+    if (tagged?.type === "text") {
+      const inline = tagged.text;
+      if (!isJson || typeof inline !== "string") return string(tagged, "text");
+      const scanned = unescaped(inline);
+      slots.push({
+        label: "text",
+        value: scanned,
+        apply: (redacted) => {
+          if (redacted !== scanned) tagged.text = redacted;
+        },
+      });
+      return;
+    }
 
     // The SDK tags file data; a direct `redactPrompt` caller may pass the bytes themselves.
     const holder = tagged?.type === "data" ? tagged : item;
     const data = holder.data;
-    // Parameters are left out of errors; they can carry a file name.
-    const base = mediaType.split(";")[0]!.trim().toLowerCase();
     const decoded = TEXT_MEDIA.test(base) ? decode(data) : undefined;
-    const text = decoded !== undefined && /json$/.test(base) ? unescaped(decoded) : decoded;
+    const text = decoded !== undefined && isJson ? unescaped(decoded) : decoded;
     if (text === undefined) {
       unreadable.push(`file (${base})`);
       return;
@@ -160,7 +176,7 @@ export function collect(input: unknown): Collected {
 
   const output = (result: unknown): void => {
     if (!isPlain(result)) {
-      unreadable.push("tool output");
+      uncheckable.push("tool output");
       return;
     }
     switch (result.type) {
@@ -174,13 +190,15 @@ export function collect(input: unknown): Collected {
         return string(result, "reason");
       case "content":
         if (Array.isArray(result.value)) return result.value.forEach(part);
+        uncheckable.push("tool output (content)");
+        return;
     }
     unreadable.push(`tool output (${String(result.type)})`);
   };
 
   const part = (item: unknown): void => {
     if (!isPlain(item)) {
-      unreadable.push("part");
+      uncheckable.push("part");
       return;
     }
     switch (item.type) {
@@ -204,7 +222,7 @@ export function collect(input: unknown): Collected {
   for (const message of prompt as unknown[]) {
     if (isPlain(message) && typeof message.content === "string") string(message, "content");
     else if (isPlain(message) && Array.isArray(message.content)) message.content.forEach(part);
-    else unreadable.push("message");
+    else uncheckable.push("message");
   }
 
   return { prompt, slots, keys, unreadable, uncheckable };

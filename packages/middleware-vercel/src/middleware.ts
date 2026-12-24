@@ -7,7 +7,8 @@ import type { RedactPromptOptions } from "./prompt.js";
 export interface RedactionMiddlewareOptions extends RedactPromptOptions {
   /**
    * What a REROUTE_LOCAL decision does in a single-model middleware (there is no second model to
-   * reroute to): `"redact"` (default) forwards the redacted prompt; `"throw"` refuses the request.
+   * reroute to): `"redact"` (default) forwards the prompt, with rerouted spans left as they are;
+   * `"throw"` refuses the request.
    */
   onReroute?: "redact" | "throw";
 }

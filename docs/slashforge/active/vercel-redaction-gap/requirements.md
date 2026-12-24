@@ -19,6 +19,8 @@ argument. This breaks constitution §2 (fail closed) in a published package (0.1
   unrecognised part or output types) refuses the request with `UninspectableContentError`.
 - `onUninspectable: "allow"` forwards that content unchanged. The default is `"throw"`.
 - `UninspectableContentError` extends `RedactionBlockedError`.
+- **Changed after review:** malformed messages and parts, and tool values with no JSON form, are refused
+  even with `"allow"`, because readable text or keys inside them would go out unchecked.
 - A `BLOCK` decision, or an object key that would itself be redacted, refuses the request even with
   `onUninspectable: "allow"`.
 - **Reply:** text and tool-call arguments are re-hydrated, and the arguments stay valid JSON.
@@ -31,6 +33,8 @@ argument. This breaks constitution §2 (fail closed) in a published package (0.1
 - Ships as a minor release (0.2.0, all six packages), because requests with images now fail by default.
 - Out of scope: streaming (it stays refused), the LangChain and proxy adapters, email detection in the
   local regex, and `providerOptions`, which stays uninspected.
+- **Added after review:** tool definitions, tool names, call and approval ids and media types are also
+  uninspected.
 - Tests are hermetic: mock mode or an injected client, and a fake model.
 
 ## Success criteria

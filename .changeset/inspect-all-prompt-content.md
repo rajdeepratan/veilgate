@@ -9,4 +9,5 @@ restore originals in returned tool calls. Previously only text parts were redact
 references, unknown parts) now throws `UninspectableContentError`. Set
 `onUninspectable: "allow"` to forward it unchanged. Sensitive object keys refuse the request.
 The middleware is now typed as `LanguageModelV4Middleware`, and `redactPrompt` takes and returns
-v4 prompts. When a prompt is blocked, `redactPrompt` returns an empty `prompt`.
+v4 prompts. When a prompt is blocked, `redactPrompt` returns an empty `prompt`. Malformed parts and
+tool values with no JSON form are refused even with `"allow"`.

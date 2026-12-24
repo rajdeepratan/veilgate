@@ -1,6 +1,6 @@
 # vercel-redaction-gap — Proof
 
-Command for every `proven` row: `pnpm --filter veilgate-ai-sdk test` (59 passed), tests in
+Command for every `proven` row: `pnpm --filter veilgate-ai-sdk test` (69 passed), tests in
 `packages/middleware-vercel/test/leaks.test.ts`.
 
 | Criterion | Proof | Result | PR |
@@ -12,4 +12,4 @@ Command for every `proven` row: `pnpm --filter veilgate-ai-sdk test` (59 passed)
 | Redacted numbers and sensitive object keys behave as described | "redacts a number…", "refuses … used as an object key", "a secret used as a key never reaches Jev" | proven | |
 | The vault round-trips every value; the input is unchanged | "the vault restores every redacted value…", "the input is never mutated" | proven | |
 | `packages/vercel.md` describes the behaviour and the option | `site/src/content/docs/packages/vercel.md`, "What is inspected" | read | |
-| Minor changeset; build, lint and tests pass | `.changeset/inspect-all-prompt-content.md`; `pnpm -r build`, `lint`, `test` (163) and site build exit 0 | proven | |
+| Minor changeset; build, lint and tests pass | `.changeset/inspect-all-prompt-content.md`; `pnpm -r build`, `lint`, `test` (173) and site build exit 0 | proven | |
