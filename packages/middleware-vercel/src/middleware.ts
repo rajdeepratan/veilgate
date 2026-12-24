@@ -1,6 +1,6 @@
 import { rehydrate } from "veilgate";
 import type { Decision, RedactOptions } from "veilgate";
-import type { LanguageModelV2Middleware } from "@ai-sdk/provider";
+import type { LanguageModelV4Middleware } from "@ai-sdk/provider";
 import { redactPrompt } from "./prompt.js";
 
 /** Thrown when the redaction policy blocks a prompt; the wrapped model is never called. */
@@ -22,14 +22,14 @@ export interface RedactionMiddlewareOptions extends RedactOptions {
 }
 
 /**
- * Create a Vercel AI SDK `LanguageModelV2Middleware` that redacts PII/secrets from the prompt before
+ * Create a Vercel AI SDK `LanguageModelV4Middleware` that redacts PII/secrets from the prompt before
  * the model sees it and re-hydrates the model's text response. Non-streaming (`wrapGenerate`) only.
  */
 export function createRedactionMiddleware(
   options: RedactionMiddlewareOptions = {},
-): LanguageModelV2Middleware {
+): LanguageModelV4Middleware {
   return {
-    middlewareVersion: "v2",
+    specificationVersion: "v4",
     async wrapGenerate({ model, params }) {
       const { prompt, vault, blocked, decisions } = await redactPrompt(params.prompt, options);
       if (blocked) throw new RedactionBlockedError(decisions);

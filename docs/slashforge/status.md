@@ -5,8 +5,8 @@ The one file to read to learn where the project stands. Updated as changes move 
 
 ## Active
 
-_Nothing in flight._ `docs/slashforge/active/` is empty. New changes land in a fresh
-`active/<change-slug>/` when a `/slashforge-code` run starts.
+- **vercel-redaction-gap**: the Vercel adapter inspects tool calls, tool results and files, and
+  refuses what it cannot read.
 
 ## Recently archived
 

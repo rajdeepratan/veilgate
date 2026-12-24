@@ -1,0 +1,84 @@
+import { generateText, wrapLanguageModel } from "ai";
+import { expect, test } from "vitest";
+import { createRedactionMiddleware, redactPrompt } from "../src/index.js";
+
+// SSN- and card-shaped values: the local regex detects them without Jev.
+// Key names are chosen so the mock evaluator does not flag them.
+const SSN = "123-45-6789";
+const CARD = 4111111111111111;
+
+const usage = { inputTokens: { total: 1 }, outputTokens: { total: 1 } };
+
+async function send(messages: any[], options: any = {}, reply?: any[]) {
+  const seen: any[] = [];
+  const model: any = {
+    specificationVersion: "v4",
+    provider: "fake",
+    modelId: "fake",
+    supportedUrls: { "*/*": [/.*/] },
+    async doGenerate(opts: any) {
+      seen.push(opts.prompt);
+      return {
+        content: reply ?? [{ type: "text", text: "ok" }],
+        finishReason: { unified: "stop", raw: "stop" },
+        usage,
+        warnings: [],
+      };
+    },
+  };
+  const wrapped = wrapLanguageModel({ model, middleware: createRedactionMiddleware(options) });
+  const result = await generateText({ model: wrapped, messages }).catch((error) => ({ error }));
+  return { result: result as any, seen, sent: JSON.stringify(seen) };
+}
+
+const user = (...content: any[]) => ({ role: "user", content });
+const text = (value: string) => ({ type: "text", text: value });
+const call = (input: unknown) => ({
+  role: "assistant",
+  content: [{ type: "tool-call", toolCallId: "1", toolName: "lookup", input }],
+});
+const answer = (output: unknown) => ({
+  role: "tool",
+  content: [{ type: "tool-result", toolCallId: "1", toolName: "lookup", output }],
+});
+const toolTurn = (output: unknown, input: unknown = {}) => [user(text("go")), call(input), answer(output)];
+
+test("redacts tool-call inputs, at any depth", async () => {
+  const { sent, seen } = await send(toolTurn({ type: "text", value: "done" }, { rows: [{ id: SSN }] }));
+  expect(seen).toHaveLength(1);
+  expect(sent).not.toContain(SSN);
+  expect(sent).toContain("[REDACTED_SSN_1]");
+});
+
+test.each([
+  ["json", { type: "json", value: { id: SSN } }],
+  ["text", { type: "text", value: `number ${SSN}` }],
+  ["error-text", { type: "error-text", value: `failed for ${SSN}` }],
+  ["error-json", { type: "error-json", value: [SSN] }],
+  ["content", { type: "content", value: [{ type: "text", text: SSN }] }],
+  ["execution-denied", { type: "execution-denied", reason: `not for ${SSN}` }],
+])("redacts a %s tool result", async (_name, output) => {
+  const { sent, seen } = await send(toolTurn(output));
+  expect(seen).toHaveLength(1);
+  expect(sent).not.toContain(SSN);
+});
+
+test("redacts a number, leaving other numbers as numbers", async () => {
+  const { seen } = await send(toolTurn({ type: "json", value: { id: CARD, count: 3 } }));
+  const output = seen[0][2].content[0].output.value;
+  expect(output.id).toMatch(/^\[REDACTED_CREDIT_CARD_1\]$/);
+  expect(output.count).toBe(3);
+});
+
+test("redacts reasoning and approval reasons", async () => {
+  const { prompt } = await redactPrompt(
+    [
+      { role: "assistant", content: [{ type: "reasoning", text: `saw ${SSN}` }] },
+      {
+        role: "tool",
+        content: [{ type: "tool-approval-response", approvalId: "a", approved: false, reason: SSN }],
+      },
+    ] as never,
+  );
+  expect(JSON.stringify(prompt)).not.toContain(SSN);
+});
