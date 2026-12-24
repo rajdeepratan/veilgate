@@ -5,8 +5,8 @@ paths:
   - "packages/**"
   - "apps/**"
   - "pnpm-workspace.yaml"
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 pnpm workspace: `packages/*` + `apps/*`. One concern per package.
@@ -35,4 +35,7 @@ pnpm workspace: `packages/*` + `apps/*`. One concern per package.
   `lint: tsc --noEmit`.
 - Framework deps are **peer** deps, not runtime deps: `ai` (`^7`) for `veilgate-ai-sdk`,
   `@langchain/core` (`^0.3`) for `veilgate-langchain`.
+- All six packages share one version (`fixed` in `.changeset/config.json`); releases go through
+  Changesets (see `git.md`). Each `package.json` has a `repository` field, needed for npm provenance.
+- Build before lint or test on a fresh checkout: packages resolve each other through `dist/`.
 - A new package is scaffolded with the `add-package` skill — do not hand-assemble it.

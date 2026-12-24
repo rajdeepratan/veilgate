@@ -1,8 +1,8 @@
 ---
 name: code-reviewer
 description: Reviews every implementation before it ships — auto-invoked after any coding work, without being asked
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 ## Role
@@ -34,7 +34,8 @@ Skills:
 ## Quality Checklist
 
 - [ ] No duplicate code introduced
-- [ ] Correct module structure — files in the right package, named per `.claude/rules/packages.md`
+- [ ] Correct module structure — files in the right package, named per `.claude/rules/`
+- [ ] A change to a published package includes a changeset
 - [ ] Matches `.claude/rules/` and `docs/slashforge/constitution.md`
 - [ ] No leftover debug code, dead code, or temporary hacks; no hardcoded secrets
 - [ ] **No fail-closed regression** — no path downgrades a Jev error / stream / missing handler to

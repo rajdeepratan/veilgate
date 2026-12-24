@@ -1,8 +1,8 @@
 ---
 name: docs-developer
 description: Builds and changes the Astro documentation site in site/ — content, design system, and the markdown pipeline
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 ## Role
@@ -12,7 +12,7 @@ the remark/rehype pipeline. Not the library packages — that is `library-develo
 
 ## Before Starting
 
-Read `site/.claude/rules/docs-site.md` and `site/.claude/skills/` for the recipes. The canonical
+Read `site/.claude/rules/` for the conventions and `site/.claude/skills/` for the recipes. The canonical
 design source is `site/src/styles/site.css` — the whole Marker + Material You design system (tokens, spine,
 prose, code, tables, callouts, chips, diagrams) in one stylesheet; the handoff it came from is
 `site/design-handoff/marker-material-you/` (README = the rules). Garnet means "data was touched" only.

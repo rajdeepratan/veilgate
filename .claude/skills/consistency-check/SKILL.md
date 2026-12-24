@@ -1,8 +1,8 @@
 ---
 name: consistency-check
 description: Verify the repo is internally consistent — code vs docs vs README vs the docs site. Run before finishing any change that touches a public API, a count, the docs, or the README, and whenever asked to "check consistency".
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T20:07:43Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 The source of truth is **the code**. The README (`README.md`), the docs site
@@ -17,18 +17,19 @@ grep or a command — run them, don't eyeball.
 
 ## 1. Facts match the code
 
-- **Test counts.** `pnpm -r test` → core 48 · policy 19 · proxy 10 · ai-sdk 10 · langchain 11 ·
-  cli 15 = **113**. The README packages table, the docs package stamps (`site/src/nav.ts` `tests`),
-  the home "Ordering information" table, and `docs/slashforge/status.md` must all cite the same
-  numbers. If a count changed, update every surface.
+- **Test counts.** `pnpm -r test` → core 49 · policy 19 · proxy 10 · ai-sdk 10 · langchain 11 ·
+  cli 15 = **114**. The README packages table, the docs package stamps (`site/src/nav.ts` `tests`),
+  the docs package pages ("**N tests.**"), the home "Ordering information" table, and
+  `docs/slashforge/status.md` must all cite the same numbers. If a count changed, update every surface.
 - **Package names.** `node -e "..."` each `package.json` `name` must match the README table and the
   spine labels. Check: `grep -rn "veilgate-" README.md site/src/nav.ts`.
 - **Detectors / actions / presets.** The 5 detector names, the 4 actions and the priority
   (`BLOCK > REDACT_AND_FORWARD > REROUTE_LOCAL > ALLOW`, from `ACTION_PRIORITY` in
   `packages/core/src/types.ts`), and the 4 preset names must match the policy-model page, the README,
   and `veilgate-policy`.
-- **Jev config.** `DEFAULT_JEV_CONFIG` in `packages/core/src/jev/adapter.ts` (model `jev-1.13.0`,
-  `inputPricePerMTok: 0.042`) must match any figure the README/docs print.
+- **Jev config.** `DEFAULT_JEV_CONFIG` in `packages/core/src/jev/adapter.ts` (model `jev-latest`,
+  `inputPricePerMTok: 0.042`) must match any default the README/docs state. An example may pin a
+  specific model version.
 - **Node floor.** Root `package.json` `engines.node` (`>=22`) vs every "Node 22+" claim.
 
 ## 2. Cross-surface consistency
@@ -43,9 +44,10 @@ grep or a command — run them, don't eyeball.
 - **Jev figures attributed.** Wherever the latency/throughput numbers (70–200ms, "20+ checks",
   "no schema drift") appear, they must be marked as **TypeSafe's figures for Jev**, not benchmarks of
   this library. (README, home Specifications fig, intro Why-Jev.)
-- **Honest limits present.** Presets are "tunable, not certified"; the live Jev path is "unverified —
-  inject a verified client". Both must appear in the README and the relevant docs pages, matching
-  `constitution.md` §9–§10.
+- **Honest limits present.** Presets are "tunable, not certified" in the README and the relevant
+  docs pages (`constitution.md` §9).
+- **Live path status.** The live Jev path is verified against the SDK (`constitution.md` §10). Flag
+  any current copy that still calls it unverified; changelog history stays as written.
 
 ## 3. Docs site integrity
 

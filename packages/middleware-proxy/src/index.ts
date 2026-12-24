@@ -6,7 +6,7 @@
  * `forward` handler receives the redacted payload and its response is re-hydrated; the local
  * `reroute` handler receives the original payload. `createHttpHandler` runs it over Node `http`.
  */
-export const VERSION = "0.1.0";
+export const VERSION = "0.1.1";
 
 export { runGateway, GatewayBlockedError } from "./gateway.js";
 export type {

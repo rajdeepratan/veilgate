@@ -1,4 +1,4 @@
-<!-- generated_by: slashforge@5.3.1 generated_at: 2026-11-28T19:29:14Z -->
+<!-- generated_by: slashforge@5.4.0 generated_at: 2026-12-24T17:40:25.398Z -->
 
 # Veilgate Docs Site
 

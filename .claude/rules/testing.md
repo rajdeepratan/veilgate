@@ -4,17 +4,19 @@ description: Vitest conventions — test-first, hermetic, inject IO and clients
 paths:
   - "packages/**/*.test.ts"
   - "apps/**/*.test.ts"
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 vitest, one `*.test.ts` per concern under each package's `test/`. **Test-first (red → green)** —
-see `docs/slashforge/constitution.md`. 113 tests across the workspace today; keep them green.
+see `docs/slashforge/constitution.md`. 114 tests across the workspace today; keep them green.
 
 ## Hermetic — no real network, no spawning
 
 - Mock mode is the default and is fully deterministic (fixtures). Tests must not hit the network or
   the real Jev API.
+- The one exception is `packages/core/test/live.integration.test.ts`: it calls the real API, is left
+  out of `pnpm test`, and runs only via `TYPESAFE_API_KEY=… pnpm --filter veilgate test:integration`.
 - Inject the dependency instead of reaching for the real one:
   - A `JevClient` via `redact(payload, { mode: "live", client })` — a fake `systemOne` that asserts
     on `req.state` and returns detector probabilities.

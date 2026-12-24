@@ -1,4 +1,4 @@
-<!-- generated_by: slashforge@5.3.1 generated_at: 2026-11-28T19:29:14Z -->
+<!-- generated_by: slashforge@5.4.0 generated_at: 2026-12-24T17:40:25.398Z -->
 
 # Veilgate
 
@@ -12,6 +12,11 @@ library monorepo (six packages) plus an Astro docs site in `site/`.
 | "investigate", "does this bug exist?", "reproduce this", "root-cause" | `/slashforge-investigate` |
 | "build", "add a feature", "add a package", "change X", "fix Y" | `/slashforge-code` |
 | "small change", "tiny fix", "one-liner" | `/slashforge-code -quick` |
+| "fix what the investigation found" | `/slashforge-fix` |
+| "resume", "continue the interrupted run" | `/slashforge-resume` |
+| "review this PR" | `/slashforge-review-pr` |
+| "add test coverage to existing files" (whole task) | `/slashforge-test` |
+| "refactor" (no behaviour change) | `/slashforge-refactor` |
 | "run the checks", "lint/test/build" | `/run-checks` |
 | "check consistency", "does everything agree?", "is the repo consistent?" | `consistency-check` skill |
 | work on the Astro docs site in `site/` | `docs-developer` (see `site/CLAUDE.md`) |
@@ -19,7 +24,7 @@ library monorepo (six packages) plus an Astro docs site in `site/`.
 | "write tests", "add coverage" (mid-task) | `test-writer` agent |
 | "fix a bug", "debug" (mid-task) | `debugger` agent |
 | "review", "check the code" (mid-task) | `code-reviewer` agent |
-| "push", "create a PR", "branch", "git init" (mid-task) | `git` agent |
+| "push", "create a PR", "branch" (mid-task) | `git` agent |
 | anything else | `developer` agent |
 
 ## Project References
@@ -69,9 +74,11 @@ no API key. Audience: backend/platform/AI engineers integrating a redaction fire
 
 ```bash
 pnpm install        # link the workspace
-pnpm -r build       # build every package (tsup)
-pnpm -r test        # test every package (vitest) — 113 tests
+pnpm -r build       # build every package (tsup) — run first: lint and test need dist/
 pnpm -r lint        # type-check every package (tsc --noEmit)
+pnpm -r test        # test every package (vitest) — 114 tests
+pnpm --filter veilgate test:integration   # real Jev API; needs TYPESAFE_API_KEY
+pnpm changeset      # record a published-package change for the next release
 pnpm demo           # build + run examples/demo.mjs
 cd site && npm run dev   # docs site → http://localhost:4322/veilgate
 ```
@@ -106,7 +113,16 @@ sees only `[REDACTED_*]` placeholders; the vault makes every redaction reversibl
 - Mock-first and hermetic tests (no real network, no spawning) — `.claude/rules/testing.md`
 - Strict ESM, Node 22+, strict TS (`.js` import specifiers), test-first — `.claude/rules/typescript.md`
 - One concern per package; core depends on nothing internal — `.claude/rules/packages.md`
-- Presets are tunable starting points, not certified; the live Jev path is unverified
+- Presets are tunable starting points, not certified; the live Jev path is verified against the SDK
+  and must stay type-safe against it (constitution §10)
+- Releases go through Changesets; never bump, tag or publish by hand — `.claude/rules/git.md`
+
+## Automated Behaviors
+
+- **SlashForge gate** (`.claude/hooks/slashforge-gate.cjs`, wired in `.claude/settings.json`): asks
+  before `git push`, PR creation, review posting and GitHub releases; blocks them in unattended runs.
+  It reads command text only, so it misses a push inside a script, alias or connector, and it does not
+  guard merging.
 
 ## graphify
 

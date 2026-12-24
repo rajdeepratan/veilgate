@@ -1,8 +1,8 @@
 ---
 name: docs-site
 description: Conventions for the Astro documentation site (site/) — the Marker + Material You design system, nav, and markdown pipeline
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 `site/` is an **Astro 7** docs site (NOT a pnpm-workspace member). It renders the markdown in

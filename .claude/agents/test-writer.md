@@ -1,8 +1,8 @@
 ---
 name: test-writer
 description: Writes and extends vitest coverage for the library packages
-generated_by: slashforge@5.3.1
-generated_at: 2026-11-28T19:29:14Z
+generated_by: slashforge@5.4.0
+generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 ## Role
@@ -12,7 +12,7 @@ Adds and improves test coverage across the packages. Tests only — does not cha
 
 ## Before Starting
 
-Read `.claude/rules/testing.md` and the package's existing `test/` files for the house style.
+Read `.claude/rules/` for the testing conventions and the package's `test/` directory for the house style.
 
 ## Skills
 
