@@ -236,3 +236,100 @@ test("a tool run sees originals while the model never does", async () => {
   expect(JSON.stringify(seen)).not.toContain(SSN);
   expect(result.text).toBe(`done ${SSN}`);
 });
+
+test.each([
+  ["a key the regex matches", "123-45-6780"],
+  ["a key the policy flags", "Alice Johnson"],
+])("redactPrompt returns no prompt for %s", async (_name, key) => {
+  const result = await redactPrompt(toolTurn({ type: "json", value: { [key]: SSN } }) as never);
+  expect(result.blocked).toBe(true);
+  expect(JSON.stringify(result.prompt)).not.toContain(SSN);
+  expect(JSON.stringify(result.prompt)).not.toContain(key);
+});
+
+test("a tool returning a Date is redacted, not refused", async () => {
+  const seen: any[] = [];
+  const model: any = {
+    specificationVersion: "v4",
+    provider: "fake",
+    modelId: "fake",
+    supportedUrls: {},
+    async doGenerate(opts: any) {
+      seen.push(opts.prompt);
+      const first = seen.length === 1;
+      return {
+        content: first ? [toolCall({})] : [{ type: "text", text: "done" }],
+        finishReason: { unified: first ? "tool-calls" : "stop", raw: "x" },
+        usage,
+        warnings: [],
+      };
+    },
+  };
+  await generateText({
+    model: wrapLanguageModel({ model, middleware: createRedactionMiddleware() }),
+    prompt: "go",
+    stopWhen: stepCountIs(2),
+    tools: {
+      lookup: tool({
+        inputSchema: jsonSchema<object>({ type: "object" }),
+        execute: async () => ({ at: new Date(0), id: SSN }),
+      }),
+    },
+  });
+  expect(seen).toHaveLength(2);
+  expect(JSON.stringify(seen)).not.toContain(SSN);
+});
+
+test("a class instance is inspected in its JSON form", async () => {
+  class Row {
+    toJSON() {
+      return { id: SSN, at: new Date(0) };
+    }
+  }
+  const { prompt } = await redactPrompt(toolTurn({ type: "json", value: new Row() }) as never);
+  const output = (prompt as any)[2].content[0].output.value;
+  expect(output).toEqual({ id: "[REDACTED_SSN_1]", at: "1970-01-01T00:00:00.000Z" });
+});
+
+test("a value with no JSON form is refused", async () => {
+  const cycle: any = {};
+  cycle.self = cycle;
+  for (const value of [cycle, { n: 1n }]) {
+    const error = await redactPrompt(toolTurn({ type: "json", value }) as never).catch((e) => e);
+    expect(error).toBeInstanceOf(UninspectableContentError);
+  }
+});
+
+test("a __proto__ key does not let its value through", async () => {
+  const input = JSON.parse(`{"__proto__":"${SSN}"}`);
+  const { sent } = await send(toolTurn({ type: "text", value: "done" }, input));
+  expect(sent).not.toContain(SSN);
+});
+
+test("a placeholder used as an argument key is restored", () => {
+  const vault = new Vault();
+  const placeholder = vault.store(SSN, "SSN");
+  const [part] = rehydrateContent(
+    [{ type: "tool-call", toolCallId: "9", toolName: "lookup", input: JSON.stringify({ [placeholder]: 1 }) }],
+    vault,
+  );
+  expect(JSON.parse((part as any).input)).toEqual({ [SSN]: 1 });
+});
+
+test("the input is never mutated", async () => {
+  const bytes = new TextEncoder().encode(SSN);
+  const input = [
+    user(text(SSN), file(b64(SSN), "text/plain"), file(bytes, "text/plain")),
+    call({ rows: [{ id: SSN, n: CARD }] }),
+    answer({ type: "json", value: { id: SSN } }),
+  ];
+  const before = structuredClone(input);
+  await redactPrompt(input as never);
+  expect(input).toEqual(before);
+});
+
+test("binary data inside a tool result is refused", async () => {
+  const value = { blob: Buffer.from(SSN) };
+  const error = await redactPrompt(toolTurn({ type: "json", value }) as never).catch((e) => e);
+  expect(error).toBeInstanceOf(UninspectableContentError);
+});

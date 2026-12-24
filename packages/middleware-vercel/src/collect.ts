@@ -31,10 +31,23 @@ const isPlain = (value: unknown): value is Holder => {
 };
 
 /** Plain objects and arrays are copied; URLs, byte arrays and the like are shared, never written. */
-function copy(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(copy);
-  if (!isPlain(value)) return value;
-  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, copy(v)]));
+function copy(value: unknown, parents = new Set<object>()): unknown {
+  if (!Array.isArray(value) && !isPlain(value)) return value;
+  // A cycle is left as it is; it has no JSON form, so `serialised` rejects it.
+  if (parents.has(value)) return value;
+  parents.add(value);
+  const result = Array.isArray(value)
+    ? value.map((item) => copy(item, parents))
+    : Object.fromEntries(Object.entries(value).map(([k, v]) => [k, copy(v, parents)]));
+  parents.delete(value);
+  return result;
+}
+
+/** Binary data would serialise to numbers that pass inspection without being read. */
+function rejectBinary(this: Holder, key: string, value: unknown): unknown {
+  const raw = this[key];
+  if (ArrayBuffer.isView(raw) || raw instanceof ArrayBuffer) throw new TypeError("binary value");
+  return value;
 }
 
 /** The UTF-8 text of base64 or byte data, or undefined when it is not clean text. */
@@ -92,6 +105,18 @@ export function collect(input: unknown): Collected {
     }
   };
 
+  /** A structured value is walked in its JSON form, which is what a provider sends. */
+  const serialised = (holder: Holder, prop: string): void => {
+    try {
+      const text = JSON.stringify(holder[prop], rejectBinary);
+      if (text !== undefined) holder[prop] = JSON.parse(text);
+    } catch {
+      unreadable.push(`${prop} with no JSON form`);
+      return;
+    }
+    json(holder, prop, prop);
+  };
+
   const file = (item: Holder): void => {
     if (item.filename !== undefined) string(item, "filename");
     const mediaType = String(item.mediaType ?? "");
@@ -129,7 +154,7 @@ export function collect(input: unknown): Collected {
         return string(result, "value");
       case "json":
       case "error-json":
-        return json(result, "value", "value");
+        return serialised(result, "value");
       case "execution-denied":
         return string(result, "reason");
       case "content":
@@ -151,7 +176,7 @@ export function collect(input: unknown): Collected {
       case "reasoning-file":
         return file(item);
       case "tool-call":
-        return json(item, "input", "input");
+        return serialised(item, "input");
       case "tool-result":
         return output(item.output);
       case "tool-approval-response":

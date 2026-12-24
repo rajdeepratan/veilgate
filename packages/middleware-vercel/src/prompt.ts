@@ -38,8 +38,9 @@ export async function redactPrompt(
   // the local regex matches is refused before redact(), so it never reaches Jev.
   const keys = [...found.keys];
   if (keys.some((key) => scanText(key).length > 0)) {
+    // Nothing has been redacted yet, so no prompt is handed back.
     return {
-      prompt: found.prompt as LanguageModelV4Prompt,
+      prompt: [],
       vault: new Vault(),
       blocked: true,
       decisions: [],
@@ -58,7 +59,8 @@ export async function redactPrompt(
   const sensitiveKey = keys.some((key, i) => output[found.slots.length + i]!.key !== key);
 
   return {
-    prompt: found.prompt as LanguageModelV4Prompt,
+    // A sensitive key is still in the copy, so it is not handed back either.
+    prompt: sensitiveKey ? [] : (found.prompt as LanguageModelV4Prompt),
     vault: result.vault,
     blocked: result.blocked || sensitiveKey,
     decisions: result.decisions,

@@ -7,7 +7,9 @@ function restore(value: unknown, vault: Vault): unknown {
   if (typeof value === "string") return rehydrate(value, vault);
   if (Array.isArray(value)) return value.map((item) => restore(item, vault));
   if (value === null || typeof value !== "object") return value;
-  return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, restore(v, vault)]));
+  return Object.fromEntries(
+    Object.entries(value).map(([k, v]) => [rehydrate(k, vault), restore(v, vault)]),
+  );
 }
 
 /**
