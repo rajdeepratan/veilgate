@@ -10,7 +10,7 @@
  *
  * Non-streaming (`invoke`) only; the Runnable always redacts before invoking the model.
  */
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 
 export { withRedaction, RedactionBlockedError } from "./runnable.js";
 export type { RedactionRunnableOptions, InvokableModel } from "./runnable.js";

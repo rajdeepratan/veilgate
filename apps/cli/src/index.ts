@@ -2,7 +2,7 @@
  * veilgate-cli — the `veilgate` command-line tool: redact text and benchmark a
  * policy against a labeled dataset. The library exports here let the CLI be embedded or tested.
  */
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 
 export { runCli } from "./cli.js";
 export type { CliIo } from "./cli.js";

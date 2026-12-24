@@ -6,7 +6,7 @@
  * contacts a destination LLM and never throws a 403. Re-hydrate the model's response with
  * `rehydrate()`.
  */
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 
 export { redact } from "./redact.js";
 export { rehydrate, Vault } from "./vault/index.js";

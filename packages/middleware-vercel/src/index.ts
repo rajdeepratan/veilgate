@@ -10,7 +10,7 @@
  *
  * Non-streaming (`wrapGenerate`) only; streaming is a later cycle.
  */
-export const VERSION = "0.1.1";
+export const VERSION = "0.1.2";
 
 export { createRedactionMiddleware, RedactionBlockedError } from "./middleware.js";
 export type { RedactionMiddlewareOptions } from "./middleware.js";
