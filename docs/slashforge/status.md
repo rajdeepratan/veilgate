@@ -43,6 +43,7 @@ Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
 
 **Open / next**
 
-- The exported `VERSION` constants in each `src/index.ts` still read `0.1.0`.
+- **Release** — a patch changeset is pending: the published 0.1.1 packages export `VERSION` as
+  `0.1.0`. The source is fixed and `pnpm version-packages` now keeps it in step.
 - Standing honest limits (constitution §9–§10): presets are tunable, **not certified**; the Jev
   figures are TypeSafe's published numbers for the model, not this library's benchmarks.

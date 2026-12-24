@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { VERSION } from "../src/index.js";
 
-test("package exports a version", () => {
-  expect(VERSION).toBe("0.1.0");
+const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+
+test("exported VERSION matches package.json", () => {
+  expect(VERSION).toBe(pkg.version);
 });

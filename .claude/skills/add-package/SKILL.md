@@ -22,8 +22,8 @@ package (`packages/policy` is the simplest that depends on core).
 3. Dependencies: `"veilgate": "workspace:*"` for a core consumer. Framework deps go in
    `peerDependencies`, not `dependencies` (see `packages.md`). **Never** make core depend back.
 4. `src/index.ts` is the public surface — export the new API with `.js`-suffixed re-exports and
-   `export const VERSION` set to the same version. (Existing packages still export `"0.1.0"`;
-   Changesets does not update these constants.)
+   `export const VERSION` set to the same version. `scripts/sync-version.mjs` keeps it current at
+   release time, and the smoke test checks it against `package.json`.
 5. Write the failing test first in `test/` (vitest), inject any IO/client — see
    `.claude/rules/testing.md`. Watch it fail, then implement, watch it pass.
 6. `pnpm install` at the root to link the workspace, then `pnpm -r build && pnpm -r test`.
