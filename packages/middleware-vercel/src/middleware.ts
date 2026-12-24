@@ -7,8 +7,8 @@ import type { RedactPromptOptions } from "./prompt.js";
 export interface RedactionMiddlewareOptions extends RedactPromptOptions {
   /**
    * What a REROUTE_LOCAL decision does in a single-model middleware (there is no second model to
-   * reroute to): `"redact"` (default) forwards the prompt, with rerouted spans left as they are;
-   * `"throw"` refuses the request.
+   * reroute to): `"throw"` (default) refuses the request, which also covers a Jev failure;
+   * `"redact"` forwards the prompt, with rerouted spans left as they are.
    */
   onReroute?: "redact" | "throw";
 }
@@ -26,7 +26,7 @@ export function createRedactionMiddleware(
     async wrapGenerate({ model, params }) {
       const { prompt, vault, blocked, decisions } = await redactPrompt(params.prompt, options);
       if (blocked) throw new RedactionBlockedError(decisions);
-      if (options.onReroute === "throw" && decisions.some((d) => d.action === "REROUTE_LOCAL")) {
+      if (options.onReroute !== "redact" && decisions.some((d) => d.action === "REROUTE_LOCAL")) {
         throw new RedactionBlockedError(decisions);
       }
 

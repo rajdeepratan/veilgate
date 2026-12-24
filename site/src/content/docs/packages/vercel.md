@@ -6,7 +6,7 @@ description: Vercel AI SDK middleware that redacts PII and secrets from prompts,
 <div class="pkgline"><span class="tag">peer · <b>ai</b> v7+</span></div>
 
 `veilgate-ai-sdk` is a `LanguageModelV4Middleware` for the Vercel AI SDK.
-**74 tests.**
+**78 tests.**
 
 ```bash title="terminal"
 npm install veilgate-ai-sdk
@@ -53,8 +53,17 @@ data, BigInt, cycles) is refused either way, because its keys cannot be checked.
 Not inspected: `providerOptions`, tool definitions, tool names, call and approval ids, and media
 types.
 
-A `REROUTE_LOCAL` decision has no second model to go to here, so that text is forwarded as it is,
-including when Jev fails in live mode. Set `onReroute: "throw"` to refuse it instead.
+## Reroute decisions
+
+A `REROUTE_LOCAL` decision means "keep this off the cloud", and a single-model middleware has no
+local model to send it to. The request is refused with `RedactionBlockedError`, which also covers a
+Jev failure in live mode. Set `onReroute: "redact"` to forward it instead; rerouted text then goes
+out as it is.
+
+:::note[Mock mode is coarse]
+The offline evaluator treats phrases shaped like "the capital of France" as identifying context, so
+some ordinary prompts are refused in mock mode. Use live mode to judge real traffic.
+:::
 
 :::caution[Object keys are checked too]
 Field names inside tool inputs and results get the same policy check as values. A key cannot be

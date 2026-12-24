@@ -7,6 +7,16 @@ export class Vault {
   private readonly map = new Map<string, string>();
   private readonly counters = new Map<string, number>();
 
+  /**
+   * Skip the numbers of any placeholders already written in `text`, so a new value is never stored
+   * under one that an earlier conversation used.
+   */
+  reserve(text: string): void {
+    for (const [, type, digits] of text.matchAll(/\[REDACTED_([A-Z0-9_]+)_(\d{1,9})\]/g)) {
+      this.counters.set(type!, Math.max(this.counters.get(type!) ?? 0, Number(digits)));
+    }
+  }
+
   /** Store `value` under a new `[REDACTED_<TYPE>_<n>]` placeholder and return the placeholder. */
   store(value: string, type: string): string {
     const next = (this.counters.get(type) ?? 0) + 1;

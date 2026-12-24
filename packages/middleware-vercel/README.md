@@ -47,7 +47,7 @@ const { text } = await generateText({
 | Option | Values | Default | Meaning |
 |--------|--------|---------|---------|
 | `onUninspectable` | `"throw"` \| `"allow"` | `"throw"` | what unreadable content does; `"allow"` forwards it unchanged and uninspected. A tool value with no JSON form (binary data, BigInt, cycles) is refused either way |
-| `onReroute` | `"redact"` \| `"throw"` | `"redact"` | what a `REROUTE_LOCAL` decision does (there is no second model here). Rerouted text is forwarded **as it is**, including when Jev fails in live mode; use `"throw"` to refuse it |
+| `onReroute` | `"throw"` | `"redact"` | `"throw"` | what a `REROUTE_LOCAL` decision does (there is no second model here). `"throw"` refuses the request, which also covers a Jev failure in live mode; `"redact"` forwards it with rerouted text **as it is** |
 
 ## Limitations
 

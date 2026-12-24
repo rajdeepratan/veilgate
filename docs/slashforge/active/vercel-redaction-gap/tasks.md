@@ -47,3 +47,7 @@ Produces: `rehydrateContent(content, vault)`
 - [x] Step 1: update `vercel.md`, README, test counts, `.claude/rules/middleware.md`; add the minor changeset
 - [x] Step 2: build, lint, test, docs build
 - [x] Step 3: commit
+
+## Task 6: decisions taken after review
+- [x] Step 1: `onReroute` defaults to `"throw"` (test first)
+- [x] Step 2: core skips placeholder numbers already in the payload (test first)

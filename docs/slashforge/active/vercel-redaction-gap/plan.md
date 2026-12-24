@@ -6,7 +6,7 @@ one `redact()` call. Unreadable content refuses the request. The reply's tool-ca
 re-hydrated.
 
 ## Global constraints
-- No change to `packages/core`.
+- No change to `packages/core`, except placeholder numbering (added after review).
 - Default `onUninspectable` is `"throw"`; `BLOCK` and sensitive keys refuse even with `"allow"`.
 - Stripped secrets never reach Jev (constitution §3). Tests are hermetic.
 - `ai` `^7`; minor changeset.

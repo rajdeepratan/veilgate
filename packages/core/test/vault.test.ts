@@ -34,3 +34,17 @@ test("entries exposes the mapping", () => {
   v.store("Alice", "PII_NAME");
   expect(v.entries()).toEqual([["[REDACTED_PII_NAME_1]", "Alice"]]);
 });
+
+test("a placeholder already in the payload is never reused", async () => {
+  const { redact } = await import("../src/redact.js");
+  const { output, vault } = await redact(
+    [
+      { role: "user", content: "new number 987-65-4321" },
+      { role: "assistant", content: "the earlier one was [REDACTED_SSN_1]" },
+    ],
+    { format: "chat" },
+  );
+  const [first, second] = output as { content: string }[];
+  expect(first!.content).toBe("new number [REDACTED_SSN_2]");
+  expect(rehydrate(second!.content, vault)).toBe("the earlier one was [REDACTED_SSN_1]");
+});

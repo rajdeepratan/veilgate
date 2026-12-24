@@ -451,3 +451,36 @@ test('"allow" still refuses file data that is a class instance', async () => {
   const error = await redactPrompt([user(part)] as never, { onUninspectable: "allow" }).catch((e) => e);
   expect(error).toBeInstanceOf(UninspectableContentError);
 });
+
+const failing = {
+  mode: "live" as const,
+  client: {
+    systemOne: async (): Promise<never> => {
+      throw new Error("Jev is down");
+    },
+  },
+};
+
+test.each([
+  ["Jev fails", "Patient Jane Roe, details private", failing],
+  ["the policy reroutes", "the patient was diagnosed", {}],
+])("refuses by default when %s", async (_name, value, options) => {
+  const { result, seen } = await send([user(text(value))], options);
+  expect(result.error?.name).toBe("RedactionBlockedError");
+  expect(seen).toHaveLength(0);
+});
+
+test('onReroute: "redact" forwards a rerouted prompt', async () => {
+  const { seen } = await send([user(text("the patient was diagnosed"))], { onReroute: "redact" });
+  expect(seen).toHaveLength(1);
+});
+
+test("an old placeholder in history never resolves to a new value", async () => {
+  const history = [
+    user(text("number 987-65-4321")),
+    { role: "assistant", content: [{ type: "reasoning", text: "previous was [REDACTED_SSN_1]" }] },
+    user(text("go")),
+  ];
+  const { result } = await send(history, {}, [toolCall({ id: "[REDACTED_SSN_1]" })]);
+  expect(result.toolCalls[0].input).toEqual({ id: "[REDACTED_SSN_1]" });
+});
