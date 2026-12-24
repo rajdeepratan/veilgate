@@ -14,6 +14,8 @@ export interface Collected {
   keys: Set<string>;
   /** The kinds of content that cannot be read. */
   unreadable: string[];
+  /** Structures that cannot be walked, so their keys cannot be checked. Never forwarded. */
+  uncheckable: string[];
 }
 
 type Holder = Record<string, unknown>;
@@ -66,12 +68,23 @@ function decode(data: unknown): string | undefined {
   }
 }
 
+/** JSON written with \u escapes hides text from the detectors, so it is rewritten without them. */
+function unescaped(text: string): string {
+  if (!text.includes("\\u")) return text;
+  try {
+    return JSON.stringify(JSON.parse(text));
+  } catch {
+    return text;
+  }
+}
+
 /** Gather everything readable in a v4 prompt, and name what is not. */
 export function collect(input: unknown): Collected {
   const prompt = copy(input);
   const slots: Slot[] = [];
   const keys = new Set<string>();
   const unreadable: string[] = [];
+  const uncheckable: string[] = [];
 
   const string = (holder: Holder, prop: string): void => {
     const value = holder[prop];
@@ -111,7 +124,7 @@ export function collect(input: unknown): Collected {
       const text = JSON.stringify(holder[prop], rejectBinary);
       if (text !== undefined) holder[prop] = JSON.parse(text);
     } catch {
-      unreadable.push(`${prop} with no JSON form`);
+      uncheckable.push(`${prop} with no JSON form`);
       return;
     }
     json(holder, prop, prop);
@@ -126,10 +139,12 @@ export function collect(input: unknown): Collected {
     // The SDK tags file data; a direct `redactPrompt` caller may pass the bytes themselves.
     const holder = tagged?.type === "data" ? tagged : item;
     const data = holder.data;
-    const textual = TEXT_MEDIA.test(mediaType.split(";")[0]!.trim().toLowerCase());
-    const text = textual ? decode(data) : undefined;
+    // Parameters are left out of errors; they can carry a file name.
+    const base = mediaType.split(";")[0]!.trim().toLowerCase();
+    const decoded = TEXT_MEDIA.test(base) ? decode(data) : undefined;
+    const text = decoded !== undefined && /json$/.test(base) ? unescaped(decoded) : decoded;
     if (text === undefined) {
-      unreadable.push(`file (${mediaType})`);
+      unreadable.push(`file (${base})`);
       return;
     }
     slots.push({
@@ -144,7 +159,7 @@ export function collect(input: unknown): Collected {
   };
 
   const output = (result: unknown): void => {
-    if (!isObject(result)) {
+    if (!isPlain(result)) {
       unreadable.push("tool output");
       return;
     }
@@ -164,7 +179,7 @@ export function collect(input: unknown): Collected {
   };
 
   const part = (item: unknown): void => {
-    if (!isObject(item)) {
+    if (!isPlain(item)) {
       unreadable.push("part");
       return;
     }
@@ -187,10 +202,10 @@ export function collect(input: unknown): Collected {
   };
 
   for (const message of prompt as unknown[]) {
-    if (isObject(message) && typeof message.content === "string") string(message, "content");
-    else if (isObject(message) && Array.isArray(message.content)) message.content.forEach(part);
+    if (isPlain(message) && typeof message.content === "string") string(message, "content");
+    else if (isPlain(message) && Array.isArray(message.content)) message.content.forEach(part);
     else unreadable.push("message");
   }
 
-  return { prompt, slots, keys, unreadable };
+  return { prompt, slots, keys, unreadable, uncheckable };
 }

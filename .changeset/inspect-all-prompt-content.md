@@ -8,4 +8,5 @@ restore originals in returned tool calls. Previously only text parts were redact
 **Behaviour change:** content that cannot be read (images, PDFs, binary media, file URLs and
 references, unknown parts) now throws `UninspectableContentError`. Set
 `onUninspectable: "allow"` to forward it unchanged. Sensitive object keys refuse the request.
-The middleware is now typed as `LanguageModelV4Middleware`.
+The middleware is now typed as `LanguageModelV4Middleware`, and `redactPrompt` takes and returns
+v4 prompts. When a prompt is blocked, `redactPrompt` returns an empty `prompt`.

@@ -4,8 +4,6 @@ import { redactPrompt } from "./prompt.js";
 import { rehydrateContent } from "./reply.js";
 import type { RedactPromptOptions } from "./prompt.js";
 
-export { RedactionBlockedError };
-
 export interface RedactionMiddlewareOptions extends RedactPromptOptions {
   /**
    * What a REROUTE_LOCAL decision does in a single-model middleware (there is no second model to

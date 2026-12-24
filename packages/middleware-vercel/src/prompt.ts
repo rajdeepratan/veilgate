@@ -30,6 +30,7 @@ export async function redactPrompt(
   options: RedactPromptOptions = {},
 ): Promise<RedactPromptResult> {
   const found = collect(prompt);
+  if (found.uncheckable.length > 0) throw new UninspectableContentError(found.uncheckable);
   if (found.unreadable.length > 0 && options.onUninspectable !== "allow") {
     throw new UninspectableContentError(found.unreadable);
   }
@@ -57,12 +58,13 @@ export async function redactPrompt(
   const output = (result.output as { items: Record<string, string>[] }).items;
   found.slots.forEach((slot, i) => slot.apply(output[i]![slot.label]!));
   const sensitiveKey = keys.some((key, i) => output[found.slots.length + i]!.key !== key);
+  const blocked = result.blocked || sensitiveKey;
 
   return {
-    // A sensitive key is still in the copy, so it is not handed back either.
-    prompt: sensitiveKey ? [] : (found.prompt as LanguageModelV4Prompt),
+    // A refused prompt is not handed back: it can still hold the blocked text or key.
+    prompt: blocked ? [] : (found.prompt as LanguageModelV4Prompt),
     vault: result.vault,
-    blocked: result.blocked || sensitiveKey,
+    blocked,
     decisions: result.decisions,
   };
 }

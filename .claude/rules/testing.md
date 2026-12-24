@@ -9,7 +9,7 @@ generated_at: 2026-12-24T17:40:25.398Z
 ---
 
 vitest, one `*.test.ts` per concern under each package's `test/`. **Test-first (red → green)** —
-see `docs/slashforge/constitution.md`. 157 tests across the workspace today; keep them green.
+see `docs/slashforge/constitution.md`. 163 tests across the workspace today; keep them green.
 
 ## Hermetic — no real network, no spawning
 

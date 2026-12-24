@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { createRedactionMiddleware, RedactionBlockedError } from "../src/middleware.js";
+import { RedactionBlockedError } from "../src/errors.js";
+import { createRedactionMiddleware } from "../src/middleware.js";
 
 const textOf = (prompt: any[]) =>
   prompt

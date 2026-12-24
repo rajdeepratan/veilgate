@@ -358,3 +358,43 @@ test("the vault restores every redacted value in a structured prompt", async () 
   expect(rehydrate(row.id, vault)).toBe("My name is Alice Johnson.");
   expect(rehydrate(row.n, vault)).toBe(String(CARD));
 });
+
+test.each([
+  ["binary data", { note: SSN, blob: new Uint8Array([1]) }],
+  ["a BigInt", { note: SSN, n: 1n }],
+])('"allow" still refuses a structured value holding %s', async (_name, value) => {
+  const error = await redactPrompt(toolTurn({ type: "json", value }) as never, {
+    onUninspectable: "allow",
+  }).catch((e) => e);
+  expect(error).toBeInstanceOf(UninspectableContentError);
+});
+
+test("redactPrompt returns no prompt when the policy blocks", async () => {
+  const result = await redactPrompt([user(text("the admin password is hunter2"))] as never);
+  expect(result.blocked).toBe(true);
+  expect(result.prompt).toEqual([]);
+});
+
+test("an error names the media type without its parameters", async () => {
+  const error = await redactPrompt([user(file(PNG, `application/pdf; name=${SSN}.pdf`))] as never).catch((e) => e);
+  expect(error.message).toContain("application/pdf");
+  expect(error.message).not.toContain(SSN);
+  expect(error.parts.join()).not.toContain(SSN);
+});
+
+test("redacts JSON file content written with unicode escapes", async () => {
+  const escaped = `{"a":"\\u0031\\u0032\\u0033-45-6789"}`;
+  const { seen } = await send([user(file(b64(escaped), "application/json"))]);
+  expect(unb64(seen[0][0].content[0].data.data)).toBe(`{"a":"[REDACTED_SSN_1]"}`);
+});
+
+test("a class-instance message is refused and left unchanged", async () => {
+  class Msg {
+    role = "user";
+    content = SSN;
+  }
+  const message = new Msg();
+  const error = await redactPrompt([message] as never).catch((e) => e);
+  expect(error).toBeInstanceOf(UninspectableContentError);
+  expect(message.content).toBe(SSN);
+});

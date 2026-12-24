@@ -76,7 +76,7 @@ no API key. Audience: backend/platform/AI engineers integrating a redaction fire
 pnpm install        # link the workspace
 pnpm -r build       # build every package (tsup) — run first: lint and test need dist/
 pnpm -r lint        # type-check every package (tsc --noEmit)
-pnpm -r test        # test every package (vitest) — 157 tests
+pnpm -r test        # test every package (vitest) — 163 tests
 pnpm --filter veilgate test:integration   # real Jev API; needs TYPESAFE_API_KEY
 pnpm changeset      # record a published-package change for the next release
 pnpm demo           # build + run examples/demo.mjs

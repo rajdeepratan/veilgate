@@ -6,7 +6,7 @@ description: Vercel AI SDK middleware that redacts PII and secrets from prompts,
 <div class="pkgline"><span class="tag">peer · <b>ai</b> v7+</span></div>
 
 `veilgate-ai-sdk` is a `LanguageModelV4Middleware` for the Vercel AI SDK.
-**53 tests.**
+**59 tests.**
 
 ```bash title="terminal"
 npm install veilgate-ai-sdk
@@ -47,7 +47,14 @@ values. Reasoning in the reply keeps its placeholders.
 
 A refusal throws `UninspectableContentError`, and the model is never called. To forward that
 content unchanged and uninspected instead, set `onUninspectable: "allow"`. Everything readable is
-still redacted, and a `BLOCK` still refuses the request. `providerOptions` are not inspected.
+still redacted, and a `BLOCK` still refuses the request. A tool value with no JSON form (binary
+data, BigInt, cycles) is refused either way, because its keys cannot be checked.
+
+Not inspected: `providerOptions`, tool definitions, tool names, call and approval ids, and media
+types.
+
+A `REROUTE_LOCAL` decision has no second model to go to here, so that text is forwarded as it is,
+including when Jev fails in live mode. Set `onReroute: "throw"` to refuse it instead.
 
 :::caution[Object keys are checked too]
 Field names inside tool inputs and results get the same policy check as values. A key cannot be
@@ -75,7 +82,7 @@ import { redactPrompt } from "veilgate-ai-sdk";
 const { prompt, vault, blocked } = await redactPrompt(originalPrompt, { policy });
 ```
 
-It takes `onUninspectable` as well. When a key is refused, `blocked` is `true` and `prompt` is empty.
+It takes `onUninspectable` as well. When `blocked` is `true`, `prompt` is empty.
 
 ## Exports
 
