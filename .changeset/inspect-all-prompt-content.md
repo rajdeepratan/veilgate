@@ -5,7 +5,7 @@
 
 `veilgate-ai-sdk`: redact tool-call inputs, tool results, reasoning, reasons, text and JSON files
 and file names, and restore originals in returned tool calls. Previously only text parts were
-redacted.
+redacted. A redacted number is restored as a number when the tool's input schema asks for one.
 
 **Behaviour changes:**
 

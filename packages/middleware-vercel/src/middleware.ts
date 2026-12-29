@@ -31,7 +31,7 @@ export function createRedactionMiddleware(
       }
 
       const result = await model.doGenerate({ ...params, prompt });
-      return { ...result, content: rehydrateContent(result.content, vault) };
+      return { ...result, content: rehydrateContent(result.content, vault, params.tools) };
     },
     // Fail closed: streaming is not supported yet, and silently passing a stream through would send
     // the UN-redacted prompt to the model. Refuse instead of leaking.

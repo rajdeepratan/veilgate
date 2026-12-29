@@ -172,23 +172,201 @@ test("a tool receives the original values, and the next turn redacts them again"
   expect(JSON.stringify(seen)).not.toContain(SSN);
 });
 
+describe("JSON nested in a string argument", () => {
+  const original = 'say "hi" \\ bye';
+  const body = (args: string): string => JSON.parse(args).body;
+
+  test("stays valid when the original has quotes and backslashes", () => {
+    const input = JSON.stringify({ body: JSON.stringify({ note: "[REDACTED_PII_1]" }) });
+    expect(JSON.parse(body(restoreArgs(input, original)))).toEqual({ note: original });
+  });
+
+  test("stays valid two levels deep", () => {
+    const inner = JSON.stringify([JSON.stringify({ note: "[REDACTED_PII_1]" })]);
+    const out = body(restoreArgs(JSON.stringify({ body: inner }), original));
+    expect(JSON.parse(JSON.parse(out)[0])).toEqual({ note: original });
+  });
+
+  test("keeps its layout and large integers, and restores keys", () => {
+    const inner = '{\n  "[REDACTED_PII_1]": "x",\n  "n": 12345678901234567890\n}';
+    const out = body(restoreArgs(JSON.stringify({ body: inner }), SSN));
+    expect(out).toBe(inner.replace("[REDACTED_PII_1]", SSN));
+  });
+
+  test("handles a very large nested string", () => {
+    const filler = "a\n".repeat(5_000_000);
+    const input = JSON.stringify({ body: JSON.stringify({ x: filler + "[REDACTED_PII_1]" }) });
+    expect(JSON.parse(body(restoreArgs(input, original))).x).toBe(filler + original);
+  });
+
+  test("is treated as plain text when it is not JSON", () => {
+    const input = JSON.stringify({ body: '{"note": [REDACTED_PII_1]' });
+    expect(body(restoreArgs(input, 'a "b"'))).toBe('{"note": a "b"');
+  });
+});
+
+describe("redacted numbers", () => {
+  const DIGITS = String(CARD);
+  const restore = (args: unknown, schema: unknown, original = DIGITS, name = "lookup") => {
+    const vault = new Vault();
+    vault.store(original, "CREDIT_CARD");
+    const tools = [{ type: "function" as const, name, inputSchema: schema as object }];
+    const [part] = rehydrateContent([toolCall(JSON.stringify(args))], vault, tools);
+    return JSON.parse((part as { input: string }).input);
+  };
+  const P = "[REDACTED_CREDIT_CARD_1]";
+  const object = (card: unknown) => ({ type: "object", properties: { card } });
+
+  test.each([
+    ["number", { type: "number" }],
+    ["integer", { type: "integer" }],
+    ["a nullable number", { type: ["number", "null"] }],
+    ["a number or null", { anyOf: [{ type: "number" }, { type: "null" }] }],
+  ])("come back as a number when the schema says %s", (_name, card) => {
+    expect(restore({ card: P }, object(card))).toEqual({ card: CARD });
+  });
+
+  test.each([
+    ["a string", { type: "string" }],
+    ["a string or a number", { anyOf: [{ type: "string" }, { type: "number" }] }],
+    ["untyped", {}],
+    ["a number or a string enum", { anyOf: [{ type: "number" }, { enum: [DIGITS, "x"] }] }],
+    ["a number or a string const", { anyOf: [{ type: "number" }, { const: DIGITS }] }],
+    ["a number or anything", { anyOf: [{ type: "number" }, {}] }],
+  ])("stay a string when the schema says %s", (_name, card) => {
+    expect(restore({ card: P }, object(card))).toEqual({ card: DIGITS });
+  });
+
+  test("follow arrays, additionalProperties and $ref", () => {
+    const schema = {
+      type: "object",
+      properties: { rows: { type: "array", items: { $ref: "#/$defs/row" } } },
+      $defs: { row: { type: "object", additionalProperties: { type: "integer" } } },
+    };
+    expect(restore({ rows: [{ any: P }] }, schema)).toEqual({ rows: [{ any: CARD }] });
+  });
+
+  test("follow patternProperties before additionalProperties", () => {
+    const schema = {
+      type: "object",
+      patternProperties: { "^s_": { type: "string" }, "^n_": { type: "number" } },
+      additionalProperties: { type: "number" },
+    };
+    expect(restore({ s_x: P, n_x: P, x: P }, schema)).toEqual({ s_x: DIGITS, n_x: CARD, x: CARD });
+  });
+
+  test.each([
+    ["only valid without the u flag", "^a\\-b$", CARD],
+    ["not a regular expression", "(", DIGITS],
+  ])("accept a pattern that is %s", (_name, pattern, expected) => {
+    const schema = {
+      type: "object",
+      patternProperties: { [pattern]: { type: "number" } },
+      additionalProperties: { type: "number" },
+    };
+    expect(restore({ "a-b": P }, schema)).toEqual({ "a-b": expected });
+  });
+
+  test.each([
+    ["the root", { type: "object", properties: { card: { type: "number" }, next: { $ref: "#" } } }],
+    [
+      "a union member",
+      {
+        type: "object",
+        properties: {
+          next: { $ref: "#/properties/other/anyOf/0" },
+          other: { anyOf: [{ type: "object", properties: { card: { type: "number" } } }] },
+        },
+      },
+    ],
+    [
+      "an encoded name",
+      {
+        type: "object",
+        properties: { next: { $ref: "#/$defs/a%20b" } },
+        $defs: { "a b": { type: "object", properties: { card: { type: "number" } } } },
+      },
+    ],
+  ])("follow a $ref to %s", (_name, schema) => {
+    expect(restore({ next: { card: P } }, schema)).toEqual({ next: { card: CARD } });
+  });
+
+  test("stay a string when an integer is wanted and the original has a fraction", () => {
+    expect(restore({ card: P }, object({ type: "integer" }), "1.5")).toEqual({ card: "1.5" });
+  });
+
+  test("survive a schema that refers to itself", () => {
+    const schema = { $ref: "#/$defs/a", $defs: { a: { $ref: "#/$defs/a" } } };
+    expect(restore({ card: P }, schema)).toEqual({ card: DIGITS });
+  });
+
+  test.each([
+    ["has separators", "4111 1111 1111 1111"],
+    ["has leading zeros", "00123"],
+    ["is too large to hold exactly", "12345678901234567890"],
+    ["is not finite", "Infinity"],
+  ])("stay a string when the original %s", (_name, original) => {
+    expect(restore({ card: P }, object({ type: "number" }), original)).toEqual({ card: original });
+  });
+
+  test("leave a number the model wrote as text alone", () => {
+    expect(restore({ card: "42" }, object({ type: "number" }))).toEqual({ card: "42" });
+  });
+
+  test("stay a string when the schema belongs to another tool", () => {
+    expect(restore({ card: P }, object({ type: "number" }), DIGITS, "other")).toEqual({
+      card: DIGITS,
+    });
+  });
+});
+
+test("a tool with a numeric schema receives a number, redacted again next turn", async () => {
+  const seen: unknown[] = [];
+  const received: unknown[] = [];
+  const model: any = {
+    specificationVersion: "v4",
+    provider: "fake",
+    modelId: "fake",
+    supportedUrls: {},
+    async doGenerate(options: any) {
+      seen.push(options.prompt);
+      const first = seen.length === 1;
+      return {
+        content: first
+          ? [toolCall('{"card":"[REDACTED_CREDIT_CARD_1]"}')]
+          : [{ type: "text", text: "done" }],
+        finishReason: { unified: first ? "tool-calls" : "stop", raw: "x" },
+        usage: { inputTokens: { total: 1 }, outputTokens: { total: 1 } },
+        warnings: [],
+      };
+    },
+  };
+  await generateText({
+    model: wrapLanguageModel({ model, middleware: createRedactionMiddleware() }),
+    prompt: `card ${CARD}`,
+    stopWhen: stepCountIs(2),
+    tools: {
+      lookup: tool({
+        inputSchema: jsonSchema<object>({
+          type: "object",
+          properties: { card: { type: "number" } },
+        }),
+        execute: async (input) => {
+          received.push(input);
+          return "ok";
+        },
+      }),
+    },
+  });
+  expect(received).toEqual([{ card: CARD }]);
+  expect(seen).toHaveLength(2);
+  expect(JSON.stringify(seen)).not.toContain(String(CARD));
+});
+
 // Known gaps. Each states the wanted behaviour and is expected to fail until it is fixed.
 describe("known gaps", () => {
   test.fails("restores a placeholder the model wrote with \\u escapes", () => {
     expect(parsed('{"v":"\\u005bREDACTED_PII_1\\u005d"}', SSN)).toEqual({ v: SSN });
-  });
-
-  test.fails("keeps JSON nested inside a string argument valid", () => {
-    const input = JSON.stringify({ body: JSON.stringify({ note: "[REDACTED_PII_1]" }) });
-    expect(JSON.parse(parsed(input, 'say "hi"').body)).toEqual({ note: 'say "hi"' });
-  });
-
-  test.fails("gives a redacted number back to the tool as a number", async () => {
-    const { vault } = await redactPrompt([
-      { role: "user", content: [{ type: "text", text: `card ${CARD}` }] },
-    ] as never);
-    const [part] = rehydrateContent([toolCall('{"card":"[REDACTED_CREDIT_CARD_1]"}')], vault);
-    expect(JSON.parse((part as { input: string }).input)).toEqual({ card: CARD });
   });
 
   test.fails("keeps a very large integer next to a placeholder", () => {

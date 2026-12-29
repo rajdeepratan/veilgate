@@ -54,11 +54,11 @@ const { text } = await generateText({
 - **Non-streaming only.** `wrapStream` **fails closed**: a streamed call throws rather than sending
   an unredacted prompt. Use `generateText`.
 - Works with the AI SDK v7 (`LanguageModelV4Middleware`) interface.
-- Tool-call arguments in the reply have known gaps:
-  - a redacted number comes back as a string, so a numeric input schema may reject it;
-  - a value with quotes or backslashes breaks JSON nested inside a string argument;
-  - a very large integer loses precision when the same arguments hold a placeholder;
-  - a placeholder the model writes with `\u` escapes is not restored.
+- A redacted number goes back to a tool as a number only when the tool's input schema asks for a
+  number or integer, not a string.
+- Known gaps in the reply: a text part that holds JSON can become invalid when a restored value has
+  quotes or backslashes; in tool-call arguments, a very large integer loses precision next to a
+  placeholder, and a placeholder written with `\u` escapes is not restored.
 
 ## Live mode
 

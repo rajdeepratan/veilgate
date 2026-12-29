@@ -58,3 +58,12 @@ Files: create `test/tool-args.test.ts`. No source change, so there is no red-to-
 - [x] Step 1: write tests for arguments in the prompt and in the reply
 - [x] Step 2: confirm the escaping tests fail against a naive restore
 - [x] Step 3: record the four gaps as `test.fails`, in the requirements and in the docs
+
+## Task 8: restore numbers and nested JSON in tool-call arguments
+Files: modify `src/reply.ts`, `src/middleware.ts`, `test/tool-args.test.ts`
+Produces: `rehydrateContent(content, vault, tools?)`
+
+- [x] Step 1: failing tests for schema-typed numbers and nested JSON
+- [x] Step 2: run, confirm they FAIL
+- [x] Step 3: implement
+- [x] Step 4: run, confirm they PASS

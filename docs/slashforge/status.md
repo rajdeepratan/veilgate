@@ -6,7 +6,7 @@ The one file to read to learn where the project stands. Updated as changes move 
 ## Active
 
 - **vercel-redaction-gap**: the Vercel adapter inspects tool calls, tool results and files, and
-  refuses what it cannot read. PR #32 is open. Four gaps in tool-call arguments are recorded in its
+  refuses what it cannot read. PR #32 is open. Remaining reply gaps are recorded in its
   requirements.
 
 ## Recently archived
@@ -28,8 +28,8 @@ Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
 **Shipped and released.**
 
 - **Published to npm** — all six packages at **v0.1.1** (public, with provenance): `veilgate` (54
-  tests), `veilgate-policy` (19), `veilgate-proxy` (10), `veilgate-ai-sdk` (101), `veilgate-langchain`
-  (11), `veilgate-cli` (15) — **210 total**, green.
+  tests), `veilgate-policy` (19), `veilgate-proxy` (10), `veilgate-ai-sdk` (130), `veilgate-langchain`
+  (11), `veilgate-cli` (15) — **239 total**, green.
 - **Git + GitHub** — `rajdeepratan/veilgate`, imported feature-by-feature; `delete_branch_on_merge`
   on.
 - **Docs live** — the Astro docs site (Marker + Material You design) deploys to **https://rajdeepratan.com/veilgate** (its own

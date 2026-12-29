@@ -6,7 +6,7 @@ description: Vercel AI SDK middleware that redacts PII and secrets from prompts,
 <div class="pkgline"><span class="tag">peer · <b>ai</b> v7+</span></div>
 
 `veilgate-ai-sdk` is a `LanguageModelV4Middleware` for the Vercel AI SDK.
-**101 tests.**
+**130 tests.**
 
 ```bash title="terminal"
 npm install veilgate-ai-sdk
@@ -81,12 +81,15 @@ A value written straight after an escaped line break inside a string that itself
 `JSON.stringify` output returned as a `text` tool result, can be missed by the local regex. Return
 objects as `json` results so their values are read directly.
 
-A number that is redacted becomes a placeholder string. It is restored as a string, so a tool with
-a numeric input schema may reject it.
+A number that is redacted becomes a placeholder string. A tool call gets it back as a number when
+the tool's input schema asks for a number or integer, not a string, and the conversion is exact.
+Without such a schema it stays a string. A JSON object or array nested inside a string argument stays
+valid too; other JSON-like text, such as JSON Lines, is treated as plain text.
 
-Tool-call arguments in the reply have three more gaps. A value with quotes or backslashes breaks
-JSON nested inside a string argument. A very large integer loses precision when the same arguments
-hold a placeholder. A placeholder the model writes with `\u` escapes is not restored.
+Three gaps remain in the reply. A text part that holds JSON, such as structured output, can become
+invalid when a restored value has quotes or backslashes. In tool-call arguments, a very large
+integer loses precision next to a placeholder, and a placeholder written with `\u` escapes is not
+restored.
 
 :::caution[Streaming is fail-closed]
 `wrapStream` throws an `Error` rather than let `streamText` send an unredacted prompt. Streaming
