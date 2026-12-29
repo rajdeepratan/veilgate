@@ -53,3 +53,13 @@ argument. This breaks constitution §2 (fail closed) in a published package (0.1
 - The vault round-trips every redacted value exactly, and the input prompt is unchanged.
 - The docs page `packages/vercel.md` describes the new behaviour and the option.
 - A minor changeset is included, and build, lint and tests pass.
+
+## Known gaps in tool-call arguments
+Found by `test/tool-args.test.ts` on 2026-12-29 and not fixed. None sends data to the model. Each has
+a `test.fails` case stating the wanted behaviour, so it is flagged once fixed.
+
+- A redacted number is restored as a string, so a tool with a numeric input schema may reject it.
+- A value with quotes or backslashes, restored inside JSON nested in a string argument, breaks the
+  inner JSON.
+- A very large integer loses precision when the same arguments hold a placeholder.
+- A placeholder the model writes with `\u` escapes is not restored.

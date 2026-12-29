@@ -51,3 +51,10 @@ Produces: `rehydrateContent(content, vault)`
 ## Task 6: decisions taken after review
 - [x] Step 1: `onReroute` defaults to `"throw"` (test first)
 - [x] Step 2: core skips placeholder numbers already in the payload (test first)
+
+## Task 7: tool-call argument tests
+Files: create `test/tool-args.test.ts`. No source change, so there is no red-to-green step.
+
+- [x] Step 1: write tests for arguments in the prompt and in the reply
+- [x] Step 2: confirm the escaping tests fail against a naive restore
+- [x] Step 3: record the four gaps as `test.fails`, in the requirements and in the docs

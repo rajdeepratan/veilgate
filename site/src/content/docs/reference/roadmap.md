@@ -5,7 +5,7 @@ description: What Veilgate ships today, and what is planned next — the MCP int
 
 ## Delivered
 
-A pnpm workspace monorepo of six packages, **187 tests**, all type-checking against real
+A pnpm workspace monorepo of six packages, **210 tests**, all type-checking against real
 dependency types.
 
 | Package | npm name | Tests |

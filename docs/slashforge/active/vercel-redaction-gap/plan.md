@@ -42,3 +42,7 @@ re-hydrated.
 ## Test strategy
 Tests go through the real `wrapLanguageModel` with a fake v4 model in mock mode, using SSN-shaped
 values (the local regex detects them) and key names that the mock does not flag.
+
+`test/tool-args.test.ts`, added after the PR opened, covers tool-call arguments in both directions.
+It calls `rehydrateContent` with a hand-filled vault for the edge cases, and runs one tool loop
+through `generateText`.

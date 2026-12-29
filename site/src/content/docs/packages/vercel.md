@@ -6,7 +6,7 @@ description: Vercel AI SDK middleware that redacts PII and secrets from prompts,
 <div class="pkgline"><span class="tag">peer · <b>ai</b> v7+</span></div>
 
 `veilgate-ai-sdk` is a `LanguageModelV4Middleware` for the Vercel AI SDK.
-**78 tests.**
+**101 tests.**
 
 ```bash title="terminal"
 npm install veilgate-ai-sdk
@@ -83,6 +83,10 @@ objects as `json` results so their values are read directly.
 
 A number that is redacted becomes a placeholder string. It is restored as a string, so a tool with
 a numeric input schema may reject it.
+
+Tool-call arguments in the reply have three more gaps. A value with quotes or backslashes breaks
+JSON nested inside a string argument. A very large integer loses precision when the same arguments
+hold a placeholder. A placeholder the model writes with `\u` escapes is not restored.
 
 :::caution[Streaming is fail-closed]
 `wrapStream` throws an `Error` rather than let `streamText` send an unredacted prompt. Streaming
