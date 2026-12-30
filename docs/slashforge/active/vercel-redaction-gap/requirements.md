@@ -68,3 +68,6 @@ Known gaps, none of which sends data to the model:
 - A very large integer loses precision when the same arguments hold a placeholder.
 - A placeholder the model writes with `\u` escapes is not restored.
 - A reply text part that holds JSON can become invalid when a restored value has quotes.
+- A `patternProperties` regex prone to backtracking can stall the reply, because the model chooses
+  the keys it is run against.
+- A number declared in one part of an `allOf` and only refined in another can come back as a string.

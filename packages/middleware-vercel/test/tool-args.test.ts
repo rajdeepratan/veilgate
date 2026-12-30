@@ -295,6 +295,24 @@ describe("redacted numbers", () => {
     expect(restore({ card: P }, object({ type: "integer" }), "1.5")).toEqual({ card: "1.5" });
   });
 
+  test("give up quickly on a schema that branches without end", () => {
+    const $defs: Record<string, unknown> = { d22: { type: "number" } };
+    for (let i = 0; i < 22; i++) {
+      const next = { $ref: `#/$defs/d${i + 1}` };
+      $defs[`d${i}`] = { anyOf: [next, next] };
+    }
+    const started = Date.now();
+    expect(restore({ card: P }, { ...object({ $ref: "#/$defs/d0" }), $defs })).toEqual({
+      card: DIGITS,
+    });
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+
+  test("stay a string when allOf narrows a number to an integer and it has a fraction", () => {
+    const card = { allOf: [{ type: "number" }, { type: "integer" }] };
+    expect(restore({ card: P }, object(card), "1.5")).toEqual({ card: "1.5" });
+  });
+
   test("survive a schema that refers to itself", () => {
     const schema = { $ref: "#/$defs/a", $defs: { a: { $ref: "#/$defs/a" } } };
     expect(restore({ card: P }, schema)).toEqual({ card: DIGITS });

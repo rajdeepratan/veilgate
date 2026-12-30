@@ -6,7 +6,7 @@
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-a33b3d">
   <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-252526">
   <img alt="TypeScript strict ESM" src="https://img.shields.io/badge/TypeScript-strict%20ESM-47464a">
-  <img alt="239 tests passing" src="https://img.shields.io/badge/tests-239%20passing-252526">
+  <img alt="241 tests passing" src="https://img.shields.io/badge/tests-241%20passing-252526">
   <img alt="mock-first" src="https://img.shields.io/badge/mode-mock--first-47464a">
 </p>
 
@@ -133,7 +133,7 @@ When several rules fire for one span, the highest-priority action wins:
 
 A pnpm workspace monorepo. Every package is TypeScript (strict, ESM), targets
 Node 22+, builds with `tsup`, tests with `vitest`, and lints with `tsc --noEmit`.
-**239 tests** across the repo.
+**241 tests** across the repo.
 
 | Package | npm name | What it does | Tests |
 |---|---|---|---|
@@ -477,7 +477,7 @@ Each package carries its own `README.md`, `package.json`, `tsconfig.json`,
 ```bash
 pnpm install
 pnpm build       # tsup across all packages
-pnpm test        # vitest across all packages (239 tests)
+pnpm test        # vitest across all packages (241 tests)
 pnpm lint        # tsc --noEmit across all packages
 pnpm demo        # build + run examples/demo.mjs
 pnpm serve       # build + run examples/serve.mjs
@@ -516,7 +516,7 @@ This repo is set up for the **SlashForge** spec-driven workflow (the `.claude/` 
 
 ## Project status & honest limits
 
-- **Shipped and green:** all six packages, **239 tests** passing; the Astro docs site builds and serves.
+- **Shipped and green:** all six packages, **241 tests** passing; the Astro docs site builds and serves.
 - **Live Jev path verified** — the built-in adapter is type-checked against `@typesafe-ai/sdk` and covered by an integration test against the real API; mock mode stays the deterministic default.
 - **Presets are tunable defaults, not certified compliance.**
 - **Jev performance figures** (latency, throughput) are **TypeSafe's published numbers for the model**,

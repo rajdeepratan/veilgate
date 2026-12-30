@@ -83,8 +83,10 @@ function numberKind(
   schema: unknown,
   root: unknown,
   seen = new Set<unknown>(),
+  // Shared definitions can be walked once per path, which grows without bound.
+  budget = { steps: 1000 },
 ): "number" | "integer" | undefined {
-  if (!isObject(schema) || seen.has(schema)) return undefined;
+  if (!isObject(schema) || seen.has(schema) || budget.steps-- <= 0) return undefined;
   if (schema.type !== undefined) {
     const types = [schema.type].flat();
     if (types.includes("string")) return undefined;
@@ -92,7 +94,7 @@ function numberKind(
     return types.includes("integer") ? "integer" : undefined;
   }
   const inner = new Set(seen).add(schema);
-  const kind = (s: unknown) => numberKind(s, root, inner);
+  const kind = (s: unknown) => numberKind(s, root, inner, budget);
   if (schema.$ref !== undefined) return kind(resolve(schema.$ref, root));
   // Every alternative must be a number, apart from null.
   const union = schema.anyOf ?? schema.oneOf;
@@ -101,8 +103,10 @@ function numberKind(
     if (kinds.length === 0 || kinds.includes(undefined)) return undefined;
     return kinds.includes("number") ? "number" : "integer";
   }
-  // Every part of an allOf applies, so one is enough.
-  return Array.isArray(schema.allOf) ? schema.allOf.map(kind).find(Boolean) : undefined;
+  // Every part of an allOf applies, so the narrowest one wins.
+  if (!Array.isArray(schema.allOf)) return undefined;
+  const parts = schema.allOf.map(kind);
+  return parts.includes("integer") ? "integer" : parts.find(Boolean);
 }
 
 /** The number to hand a tool, when its schema wants one and the text converts exactly. */
