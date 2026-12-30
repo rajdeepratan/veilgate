@@ -5,8 +5,9 @@ The one file to read to learn where the project stands. Updated as changes move 
 
 ## Active
 
-_Nothing in flight._ `docs/slashforge/active/` is empty. New changes land in a fresh
-`active/<change-slug>/` when a `/slashforge-code` run starts.
+- **vercel-redaction-gap**: the Vercel adapter inspects tool calls, tool results and files, and
+  refuses what it cannot read. PR #32 is open. Remaining reply gaps are recorded in its
+  requirements.
 
 ## Recently archived
 
@@ -26,9 +27,9 @@ Completed changes move to `docs/slashforge/archive/<change-slug>/` on merge.
 
 **Shipped and released.**
 
-- **Published to npm** — all six packages at **v0.1.1** (public, with provenance): `veilgate` (49
-  tests), `veilgate-policy` (19), `veilgate-proxy` (10), `veilgate-ai-sdk` (10), `veilgate-langchain`
-  (11), `veilgate-cli` (15) — **114 total**, green.
+- **Published to npm** — all six packages at **v0.1.1** (public, with provenance): `veilgate` (54
+  tests), `veilgate-policy` (19), `veilgate-proxy` (10), `veilgate-ai-sdk` (132), `veilgate-langchain`
+  (11), `veilgate-cli` (15) — **241 total**, green.
 - **Git + GitHub** — `rajdeepratan/veilgate`, imported feature-by-feature; `delete_branch_on_merge`
   on.
 - **Docs live** — the Astro docs site (Marker + Material You design) deploys to **https://rajdeepratan.com/veilgate** (its own

@@ -12,7 +12,8 @@
  */
 export const VERSION = "0.1.1";
 
-export { createRedactionMiddleware, RedactionBlockedError } from "./middleware.js";
+export { createRedactionMiddleware } from "./middleware.js";
 export type { RedactionMiddlewareOptions } from "./middleware.js";
+export { RedactionBlockedError, UninspectableContentError } from "./errors.js";
 export { redactPrompt } from "./prompt.js";
-export type { RedactPromptResult } from "./prompt.js";
+export type { RedactPromptOptions, RedactPromptResult } from "./prompt.js";
